@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAV — Painel ADM ⚜️</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+body{padding-bottom:40px}.adm-wrap{max-width:760px;margin:0 auto;padding:16px}
+.btn-big{display:block;width:100%;min-height:56px;font-size:1.05rem;font-weight:800;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);margin:8px 0;cursor:pointer}
+.btn-ok{background:var(--ok-bg);color:var(--ok-ink)} .btn-no{background:var(--danger-bg);color:var(--danger)}
+input{width:100%;min-height:52px;font-size:1rem;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);margin:6px 0 12px}
+label{font-weight:700}.msg{padding:14px;border-radius:12px;margin:12px 0;display:none}
+.msg.show{display:block}.msg.erro{background:var(--danger-bg);color:var(--danger)}.msg.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.pessoa{border:1.5px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;background:var(--surface)}
+</style></head><body>
+<div class="adm-wrap">
+<h1>⚜️ JAV — Painel ADM</h1>
+<p class="muted">Comandos do Jardim Acácia Vôlei. Só ADM e Master entram.</p>
+<div id="msg" class="msg" role="alert"></div>
+
+<section id="tela-login" class="card">
+<h2>Entrar</h2>
+<form id="form-login">
+<label for="email">E-mail</label>
+<input id="email" type="email" autocomplete="email" required placeholder="seu@email.com">
+<label for="senha">Senha</label>
+<input id="senha" type="password" autocomplete="current-password" required>
+<button class="btn-big btn-ok" type="submit" id="btn-entrar">Entrar no painel</button>
+</form></section>
+
+<section id="tela-barrado" class="card" hidden>
+<h2>🔒 Acesso só para ADM</h2>
+<p id="barrado-texto">Sua conta não é ADM do JAV.</p>
+<button class="btn-big" type="button" id="btn-sair-barrado">Sair</button>
+</section>
+
+<section id="tela-painel" hidden>
+<div class="card"><h2 id="ola">Olá, ADM ⚜️</h2>
+<button class="btn-big" type="button" id="btn-criar-jogo">🏐 Criar jogo de sexta 19h (24 vagas)</button>
+<button class="btn-big" type="button" id="btn-atualizar">🔄 Atualizar listas</button>
+<button class="btn-big" type="button" id="btn-sair">Sair</button></div>
+
+<div class="card"><h2>⏳ Membros pendentes</h2><div id="pendentes"></div></div>
+<div class="card"><h2>✅ Membros aprovados</h2><p class="muted small">Marcar pagamento 💰 e promover para ADM/Master.</p><div id="aprovados"></div></div>
+
+<div class="card"><h2>🔑 Chave Pix protegida</h2>
+<p class="muted small">Fica guardada no banco. Só membro aprovado vê no site.</p>
+<form id="form-pix">
+<label for="chave-pix">Chave Pix</label>
+<input id="chave-pix" type="text" autocomplete="off" required>
+<button class="btn-big btn-ok" type="submit">Salvar chave Pix</button>
+</form></div>
+</section>
+</div>
+<script src="supabase.js"></script>
+<script>
+(function(){
+"use strict";
+var sb=window.supabase?window.supabase.createClient("https://xjztpjuggoxmdcbqmtws.supabase.co","sb_publishable_mu4vIPSxKWNNe9e_lWt5xw_i1G84CTh"):null;
+var perfil=null,jogo=null;
+function $(id){return document.getElementById(id)}
+function msg(t,erro){var m=$("msg");m.textContent=t;m.className="msg show "+(erro?"erro":"ok")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function valorDe(p){return p&&p.tipo==="mensalista"?10:3}
+function proximaSextaISO(){var d=new Date();var dia=d.getDay();var add=(5-dia+7)%7;if(add===0)add=7;d.setDate(d.getDate()+add);return d.toISOString().slice(0,10)}
+function mostrar(id){["tela-login","tela-barrado","tela-painel"].forEach(function(x){$(x).hidden=x!==id})}
+if(!sb){msg("Sem ligação com o banco. Recarrega a página.",true);return}
+$("form-login").addEventListener("submit",function(ev){ev.preventDefault();var b=$("btn-entrar");b.disabled=true;b.textContent="Entrando…";
+sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("senha").value}).then(function(r){if(r.error)throw r.error;return entrar()})
+.catch(function(e){msg("Não consegui entrar: "+(e.message||e)+". Confere e-mail e senha.",true)})
+.finally(function(){b.disabled=false;b.textContent="Entrar no painel"})});
+function sair(){sb.auth.signOut().then(function(){perfil=null;mostrar("tela-login")})}
+$("btn-sair").addEventListener("click",sair);$("btn-sair-barrado").addEventListener("click",sair);
+function entrar(){return sb.auth.getUser().then(function(r){var u=r.data.user;if(!u){mostrar("tela-login");return}
+return sb.from("perfis").select("*").eq("id",u.id).maybeSingle().then(function(q){perfil=q.data;
+if(!perfil||perfil.status!=="aprovado"||(perfil.papel!=="adm"&&perfil.papel!=="master")){
+$("barrado-texto").textContent=!perfil?"Sua conta ainda não tem perfil no JAV.":perfil.status!=="aprovado"?"Sua conta ainda está pendente de aprovação.":"Você é membro aprovado, mas não é ADM. Este painel é só para ADM e Master ⚜️.";
+mostrar("tela-barrado");return}
+$("ola").textContent="Olá, "+perfil.nome+" ⚜️ ("+perfil.papel+")";mostrar("tela-painel");return carregar()})})}
+function carregar(){return Promise.all([
+sb.from("perfis").select("*").order("criado_em",{ascending:true}),
+sb.from("jogos").select("*").gte("data",new Date().toISOString().slice(0,10)).neq("status","cancelado").order("data",{ascending:true}).limit(1),
+sb.from("pagamentos").select("*").eq("status","pago")
+]).then(function(rs){if(rs[0].error)throw rs[0].error;jogo=rs[1].data&&rs[1].data[0]||null;
+var pagos={};(rs[2].data||[]).forEach(function(p){if(jogo&&p.jogo_id===jogo.id)pagos[p.perfil_id]=true});
+var pend=rs[0].data.filter(function(p){return p.status==="pendente"});
+var apr=rs[0].data.filter(function(p){return p.status==="aprovado"});
+$("pendentes").innerHTML=pend.length?pend.map(function(p){return '<div class="pessoa"><strong>'+esc(p.nome)+'</strong><br><span class="muted">'+esc(p.nivel||"")+" • "+esc(p.posicao||"")+'</span>'+
+'<button class="btn-big btn-ok" type="button" data-acao="aprovar" data-id="'+p.id+'">✅ Aprovar</button>'+
+'<button class="btn-big btn-no" type="button" data-acao="recusar" data-id="'+p.id+'">❌ Recusar</button></div>'}).join(""):'<p class="muted">Ninguém pendente agora. 🎉</p>';
+$("aprovados").innerHTML=apr.length?apr.map(function(p){return '<div class="pessoa"><strong>'+esc(p.nome)+'</strong> '+(pagos[p.id]?"💰":"")+'<br><span class="muted">'+esc(p.papel)+" • "+esc(p.tipo||"avulso")+" • R$ "+valorDe(p)+'</span>'+
+(jogo&&!pagos[p.id]?'<button class="btn-big btn-ok" type="button" data-acao="pagar" data-id="'+p.id+'">💰 Marcar pagamento</button>':"")+
+(p.papel==="membro"?'<button class="btn-big" type="button" data-acao="adm" data-id="'+p.id+'">⚜️ Promover para ADM</button>':"")+
+(p.papel!=="master"?'<button class="btn-big" type="button" data-acao="master" data-id="'+p.id+'">👑 Promover para Master</button>':"")+'</div>'}).join(""):'<p class="muted">Nenhum membro aprovado ainda.</p>';
+}).catch(function(e){msg("Erro ao carregar: "+(e.message||e),true)})}
+$("btn-atualizar").addEventListener("click",carregar);
+$("btn-criar-jogo").addEventListener("click",function(){if(jogo){msg("Já existe jogo criado: "+jogo.data+" às "+jogo.hora+".",true);return}
+sb.from("jogos").insert({data:proximaSextaISO(),hora:"19:00",local:"Praça do CRAS",vagas:24,status:"aberto",criado_por:perfil.id})
+.then(function(r){if(r.error)throw r.error;msg("Jogo de sexta criado! 🏐");return carregar()})
+.catch(function(e){msg("Não consegui criar o jogo: "+(e.message||e),true)})});
+document.addEventListener("click",function(ev){var b=ev.target.closest("[data-acao]");if(!b)return;var id=b.dataset.id,a=b.dataset.acao;b.disabled=true;
+var q;
+if(a==="aprovar")q=sb.from("perfis").update({status:"aprovado"}).eq("id",id);
+else if(a==="recusar")q=sb.from("perfis").update({status:"bloqueado"}).eq("id",id);
+else if(a==="adm")q=sb.from("perfis").update({papel:"adm"}).eq("id",id);
+else if(a==="master")q=sb.from("perfis").update({papel:"master"}).eq("id",id);
+else if(a==="pagar"){return sb.from("perfis").select("*").eq("id",id).maybeSingle().then(function(r){
+return sb.from("pagamentos").insert({perfil_id:id,jogo_id:jogo.id,valor:valorDe(r.data),forma:"pix",status:"pago",pago_em:new Date().toISOString()})})
+.then(function(r){if(r&&r.error)throw r.error;msg("Pagamento marcado 💰");return carregar()})
+.catch(function(e){msg("Erro: "+(e.message||e),true);b.disabled=false})}
+q.then(function(r){if(r.error)throw r.error;msg("Pronto! ✅");return carregar()})
+.catch(function(e){msg("Erro: "+(e.message||e)+". Se for permissão, confere se teu papel é adm/master.",true);b.disabled=false})});
+$("form-pix").addEventListener("submit",function(ev){ev.preventDefault();var v=$("chave-pix").value.trim();
+if(v.length<5){msg("Essa chave parece curta demais. Confere e cola de novo. 🔑",true);return}
+sb.from("configuracoes").upsert({chave:"chave_pix",valor:v,atualizado_em:new Date().toISOString()},{onConflict:"chave"})
+.then(function(r){if(r.error)throw r.error;$("chave-pix").value="";msg("Chave Pix salva e protegida! 🔒")})
+.catch(function(e){msg("Não consegui salvar: "+(e.message||e),true)})});
+entrar();
+})();
+</script></body></html>
