@@ -10,6 +10,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css" />
+<style>
+  /* Painel do membro e sair da conta: sem animação de aba */
+  .painel-membro-resumo{margin:16px 0 4px}
+  .painel-membro-resumo .summary-row{align-items:flex-start}
+  .painel-membro-resumo .summary-row .v{text-align:right;overflow-wrap:anywhere}
+  .painel-membro-acoes{margin-top:18px}
+  .painel-nivel{margin-top:18px;padding-top:4px;border-top:1.5px solid var(--line)}
+  .painel-nivel select{min-height:56px}
+  .painel-nivel .btn{min-height:56px;margin-top:12px}
+  .btn-sair-conta{min-height:56px}
+  @media(max-width:560px){
+    .painel-membro-resumo .summary-row .v{text-align:left}
+  }
+</style>
 </head>
 <body class="nao-logado">
 
@@ -158,7 +172,9 @@
       <p class="hint">Enquanto isso, tua conta enxerga só o teu próprio perfil — nenhum dado da galera. Assim que o ADM aprovar, toca no botão abaixo (ou entra de novo) que o site abre inteiro.</p>
       <div class="btn-row">
         <button class="btn btn-primary" id="btn-conferir-aprovacao" type="button">🔄 Conferir se já fui aprovado</button>
-        <button class="btn btn-ghost" id="btn-sair-pendente" type="button">Sair desta conta</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-danger btn-block btn-sair-conta" id="btn-sair-pendente" type="button" data-sair-conta>🚪 Sair da conta</button>
       </div>
     </div>
     <div class="card wa-card">
@@ -200,7 +216,9 @@
         <p class="hint">🔒 Telefone e emergência só você e o ADM ⚜️ veem.</p>
         <div class="btn-row">
           <button class="btn btn-primary" id="btn-completar" type="submit">📨 Gravar perfil e pedir aprovação</button>
-          <button class="btn btn-ghost" id="btn-sair-completar" type="button">Sair desta conta</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-danger btn-block btn-sair-conta" id="btn-sair-completar" type="button" data-sair-conta>🚪 Sair da conta</button>
         </div>
       </form>
     </div>
@@ -210,11 +228,31 @@
   <div id="app" hidden>
 
   <section id="view-inicio" class="view">
-    <div class="card">
-      <div class="head-row"><h2 id="saudacao">Fala, jogador!</h2><span class="pill" id="inicio-pill">Membro aprovado</span></div>
+    <div class="card" id="painel-membro">
+      <div class="head-row"><h2>Painel do membro</h2><span class="pill" id="inicio-pill">Membro aprovado</span></div>
+      <p class="lead" id="saudacao" style="font-weight:900;margin-bottom:4px">Fala, jogador!</p>
       <p class="muted" id="inicio-sub">Você entrou no site do JAV. Bora garantir teu nome na lista da sexta?</p>
+      <div class="painel-membro-resumo" id="painel-membro-resumo" aria-live="polite">
+        <div class="empty">Carregando teu resumo de membro…</div>
+      </div>
+      <form class="painel-nivel" id="form-nivel-painel">
+        <label class="field" for="painel-nivel">Solicitar mudança de nível</label>
+        <select id="painel-nivel" name="nivel" required aria-describedby="painel-nivel-hint">
+          <option value="iniciante">🌱 Iniciante — tô começando</option>
+          <option value="intermediario" selected>🏐 Intermediário — jogo o baba tranquilo</option>
+          <option value="avancado">⭐ Avançado — experiência de campeonato</option>
+        </select>
+        <p class="hint" id="painel-nivel-hint">A mudança não é direta: você solicita e só muda se o Master autorizar. Enquanto isso, teu nível continua o atual.</p>
+        <button class="btn btn-primary btn-block" id="btn-solicitar-nivel-painel" type="submit">Solicitar mudança de nível</button>
+        <div class="feedback" id="painel-nivel-feedback" aria-live="polite"></div>
+      </form>
       <div id="inicio-jogo"></div>
       <div id="inicio-pagamento"></div>
+      <div class="btn-row painel-membro-acoes">
+        <button class="btn btn-wa" id="btn-grupo-painel" type="button" data-wa disabled>💬 Grupo do WhatsApp indisponível</button>
+        <button class="btn btn-danger btn-sair-conta" id="btn-sair-painel" type="button" data-sair-conta>🚪 Sair da conta</button>
+      </div>
+      <p class="hint" id="painel-grupo-hint">Conferindo se o link protegido do grupo já foi cadastrado…</p>
     </div>
     <div class="quick-row">
       <button class="btn quick-btn" type="button" data-go="lista">📋 Ver a lista</button>
@@ -442,11 +480,12 @@
         <label class="field" for="perfil-nome">Nome</label>
         <input id="perfil-nome" type="text" required minlength="2" maxlength="60" autocomplete="name" />
         <label class="field" for="perfil-nivel">Nível</label>
-        <select id="perfil-nivel">
+        <select id="perfil-nivel" disabled aria-describedby="perfil-nivel-hint">
           <option value="iniciante">🌱 Iniciante</option>
           <option value="intermediario">🏐 Intermediário</option>
           <option value="avancado">⭐ Avançado</option>
         </select>
+        <p class="hint" id="perfil-nivel-hint">🔒 Nível não muda direto aqui: solicita no Painel do membro, na tela inicial, e só muda com autorização do Master.</p>
         <label class="field" for="perfil-posicao">Posição</label>
         <select id="perfil-posicao">
           <option value="levantador">Levantador</option>
@@ -458,7 +497,9 @@
         </select>
         <div class="btn-row">
           <button class="btn btn-navy" id="btn-perfil" type="submit">Salvar meu perfil</button>
-          <button class="btn btn-ghost" id="btn-sair" type="button">Sair desta conta</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-danger btn-block btn-sair-conta" id="btn-sair" type="button" data-sair-conta>🚪 Sair da conta</button>
         </div>
         <div class="feedback" id="perfil-feedback"></div>
       </form>
@@ -496,12 +537,17 @@
   var adm = { pendentes:[], bloqueados:[], membros:[], contatos:{}, mensagens:[], feedback:[] };
   var formatoTimes = 4, timesSorteados = null, notaFeedback = 0, viewAtual = "inicio";
   var linkGrupo = null, chavePix = null;
+  var nivelPainelEditado = false, enviandoPedidoNivel = false, pedidoNivelPendente = null;
 
   function $(id){ return document.getElementById(id); }
   function esc(t){ var d=document.createElement("div"); d.textContent = t==null?"":String(t); return d.innerHTML; }
   function ehAdm(){ return perfil && (perfil.papel==="adm" || perfil.papel==="master") && perfil.status==="aprovado"; }
   function primeiroNome(n){ return String(n||"").trim().split(/\s+/)[0] || "jogador"; }
   function rotuloNivel(n){ return {iniciante:"Iniciante",intermediario:"Intermediário",avancado:"Avançado"}[n] || n || "—"; }
+  function nivelSolicitadoDe(m){
+    var x = /para=(iniciante|intermediario|avancado)/.exec((m && m.texto) || "");
+    return x ? x[1] : null;
+  }
   function rotuloPosicao(p){ return {levantador:"Levantador",ponteiro:"Ponteiro",central:"Central",oposto:"Oposto",libero:"Líbero","ainda nao sei":"Ainda não sei"}[p] || p || "—"; }
   function rotuloTipo(t){ return t==="mensalista" ? "Mensalista" : "Avulso"; }
   function valorDe(p){ return p && p.tipo==="mensalista" ? 10 : 3; }
@@ -692,6 +738,69 @@
       + '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="pagar-pix">💰 Pagar no Pix — '+reais(valorDe(perfil))+'</button></div>'
       + '<p class="hint">'+(chavePix ? 'Toca no botão pra copiar a chave Pix protegida, paga no teu banco e avisa o ADM ⚜️.' : '🔒 A chave Pix ainda não foi cadastrada no site — o ADM ⚜️ salva ela no painel, protegida no banco. Por enquanto, pede a chave pra ele.')+'</p>';
   }
+  function rotuloPresencaMembro(){
+    var minha = minhaPresenca();
+    if(!jogo) return "Lista ainda não aberta";
+    if(minha && !minha.espera) return "✅ Confirmada";
+    if(minha && minha.espera){
+      var pos = espera().map(function(p){ return p.perfil_id; }).indexOf(perfil.id) + 1;
+      return "⏳ Lista de espera" + (pos > 0 ? " · posição " + pos : "");
+    }
+    return jogo.status === "aberto" ? "Ainda não confirmada" : "Não está na lista · lista fechada";
+  }
+  function rotuloPagamentoMembro(){
+    var valor = reais(valorDe(perfil)) + (perfil.tipo === "mensalista" ? " no mês" : " na sexta");
+    if(!jogo) return valor + " · marcação aparece quando o próximo jogo abrir";
+    return pagosDoJogo()[perfil.id] ? "💰 Pago · " + valor : "Pendente · " + valor;
+  }
+  function renderPainelMembro(){
+    var papel = perfil.papel === "master" ? "Master ⚜️" : (perfil.papel === "adm" ? "ADM ⚜️" : "Membro");
+    var proximoJogo = fmtData(jogo ? jogo.data : proximaSextaISO()) + " · " +
+      fmtHora(jogo ? jogo.hora : "19:00") + " · " + (jogo ? jogo.local : "Praça do CRAS") +
+      (jogo ? (jogo.status === "aberto" ? " · lista aberta" : " · lista fechada") : " · lista em breve");
+    $("painel-membro-resumo").innerHTML =
+      '<div class="summary-row"><span class="k">Nome</span><span class="v">' + esc(perfil.nome) +
+        '<br><small>' + esc(rotuloNivel(perfil.nivel)) + ' · ' + esc(rotuloPosicao(perfil.posicao)) + ' · ' + esc(rotuloTipo(perfil.tipo)) + '</small></span></div>'
+      + '<div class="summary-row"><span class="k">Status</span><span class="v"><span class="pill">Aprovado</span> ' + esc(papel) + '</span></div>'
+      + '<div class="summary-row"><span class="k">Próximo jogo</span><span class="v">' + esc(proximoJogo) + '</span></div>'
+      + '<div class="summary-row"><span class="k">Presença</span><span class="v">' + esc(rotuloPresencaMembro()) + '</span></div>'
+      + '<div class="summary-row"><span class="k">Pagamento</span><span class="v">' + esc(rotuloPagamentoMembro()) + '</span></div>'
+      + '<div class="summary-row"><span class="k">Grupo</span><span class="v">' +
+        (linkGrupo ? 'Liberado para membro aprovado' : 'Link ainda não cadastrado pelo ADM ⚜️') + '</span></div>';
+
+    var seletorNivel = $("painel-nivel");
+    var btnNivel = $("btn-solicitar-nivel-painel");
+    if(seletorNivel && !nivelPainelEditado && !enviandoPedidoNivel){
+      seletorNivel.value = pedidoNivelPendente && pedidoNivelPendente.para
+        ? pedidoNivelPendente.para
+        : (["iniciante","intermediario","avancado"].indexOf(perfil.nivel) > -1 ? perfil.nivel : "intermediario");
+    }
+    if(seletorNivel && btnNivel && !enviandoPedidoNivel){
+      if(pedidoNivelPendente){
+        seletorNivel.disabled = true;
+        btnNivel.disabled = true;
+        btnNivel.textContent = "Pedido aguardando o Master ⏳";
+        $("painel-nivel-hint").textContent =
+          "⏳ Pedido registrado" + (pedidoNivelPendente.criado_em ? " em " + fmtQuando(pedidoNivelPendente.criado_em) : "") +
+          ": mudar de " + rotuloNivel(perfil.nivel) + " para " + rotuloNivel(pedidoNivelPendente.para) +
+          ". Teu nível continua " + rotuloNivel(perfil.nivel) + " até o Master aprovar. Só dá pra ter um pedido aguardando por vez.";
+      } else {
+        seletorNivel.disabled = false;
+        btnNivel.disabled = false;
+        btnNivel.textContent = "Solicitar mudança de nível";
+        $("painel-nivel-hint").textContent =
+          "Teu nível atual é " + rotuloNivel(perfil.nivel) +
+          ". A mudança não é direta: você solicita e só muda se o Master autorizar. Enquanto isso, teu nível continua o atual.";
+      }
+    }
+
+    var btnGrupo = $("btn-grupo-painel");
+    btnGrupo.disabled = !linkGrupo;
+    btnGrupo.textContent = linkGrupo ? "💬 Entrar no grupo do WhatsApp" : "💬 Grupo do WhatsApp indisponível";
+    $("painel-grupo-hint").textContent = linkGrupo
+      ? "🔒 Link protegido: só membro aprovado consegue abrir o grupo por aqui."
+      : "O botão do grupo fica desligado porque o ADM ⚜️ ainda não salvou o link protegido no banco.";
+  }
   function renderInicio(){
     $("saudacao").textContent = "Fala, " + primeiroNome(perfil.nome) + "!";
     $("inicio-pill").textContent = ehAdm() ? "⚜️ " + (perfil.papel==="master" ? "Master" : "ADM") : "Membro aprovado";
@@ -717,6 +826,7 @@
     if(tem) renderAvisos("inicio-avisos", 3);
     $("inicio-pagamento").innerHTML = htmlPagamento();
     $("meu-pagamento").innerHTML = htmlPagamento();
+    renderPainelMembro();
   }
   function linhaJogador(p, i, pagos){
     var pf = perfisPorId[p.perfil_id] || {};
@@ -799,8 +909,19 @@
       })
       .catch(function(){ linkGrupo = null; chavePix = null; });
   }
+  function buscarPedidoNivel(){
+    if(!usuario || !perfil || perfil.status!=="aprovado"){ pedidoNivelPendente = null; return Promise.resolve(); }
+    return sb.from("mensagens_adm").select("*")
+      .eq("perfil_id", usuario.id).eq("assunto", "Mudança de nível").eq("status", "aberta")
+      .order("criado_em",{ascending:false}).limit(1)
+      .then(function(r){
+        var m = (!r.error && r.data && r.data[0]) || null;
+        pedidoNivelPendente = m ? {id:m.id, para:nivelSolicitadoDe(m), criado_em:m.criado_em} : null;
+      })
+      .catch(function(){ pedidoNivelPendente = null; });
+  }
   function recarregarApp(){
-    return buscarJogoEAvisos().then(buscarLista).then(buscarLinkGrupo).then(function(){
+    return buscarJogoEAvisos().then(buscarLista).then(buscarLinkGrupo).then(buscarPedidoNivel).then(function(){
       renderTudo();
       if(ehAdm()) return buscarAdm();
     }).catch(erroMsg);
@@ -889,9 +1010,13 @@
         + '<span class="pill '+(m.status==="aberta"?"amber":"blue")+'">'+esc(m.status)+'</span></div>'
         + '<p style="margin-top:8px">'+esc(m.texto)+'</p><p class="when muted small">'+esc(fmtQuando(m.criado_em))+'</p>'
         + (m.resposta ? '<div class="resposta">⚜️ '+esc(m.resposta)+'</div>' : '')
-        + '<label class="field" for="resp-'+esc(m.id)+'">Responder</label>'
-        + '<textarea id="resp-'+esc(m.id)+'" placeholder="Resposta do ADM…">'+esc(m.resposta||"")+'</textarea>'
-        + '<div class="btn-row"><button class="btn btn-navy btn-sm" type="button" data-acao="responder" data-id="'+esc(m.id)+'">Enviar resposta</button></div></div>';
+        + (m.assunto==="Mudança de nível"
+          ? '<p class="hint">' + (perfil.papel==="master"
+              ? '🏐 Pedido de mudança de nível: aprova ou recusa no Painel ADM (adm.html). Só o Master autoriza — responder por aqui não muda o nível.'
+              : '🔒 Pedido de mudança de nível: só o Master autoriza, no Painel ADM. ADM comum não aprova nem recusa.') + '</p></div>'
+          : '<label class="field" for="resp-'+esc(m.id)+'">Responder</label>'
+            + '<textarea id="resp-'+esc(m.id)+'" placeholder="Resposta do ADM…">'+esc(m.resposta||"")+'</textarea>'
+            + '<div class="btn-row"><button class="btn btn-navy btn-sm" type="button" data-acao="responder" data-id="'+esc(m.id)+'">Enviar resposta</button></div></div>');
     }).join("") : '<div class="empty">Nenhuma mensagem da galera por aqui ainda.</div>';
     $("adm-feedback-list").innerHTML = adm.feedback.length ? adm.feedback.map(function(f){
       return '<div class="notice"><h3>'+esc(nomeDe(f.perfil_id))+' · '+'★'.repeat(f.estrelas||0)+'☆'.repeat(5-(f.estrelas||0))+'</h3>'
@@ -1172,15 +1297,100 @@
         });
     });
   });
+  $("painel-nivel").addEventListener("change", function(){
+    nivelPainelEditado = true;
+    var fb = $("painel-nivel-feedback");
+    fb.textContent = ""; fb.className = "feedback";
+  });
+  $("form-nivel-painel").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    if(enviandoPedidoNivel) return;
+    var seletor = $("painel-nivel"), btn = $("btn-solicitar-nivel-painel");
+    var novoNivel = seletor.value;
+    if(["iniciante","intermediario","avancado"].indexOf(novoNivel) === -1){
+      feedback("painel-nivel-feedback", "Escolhe um nível válido: Iniciante, Intermediário ou Avançado.", true);
+      seletor.focus();
+      return;
+    }
+    if(!sb || !usuario || !perfil || perfil.status !== "aprovado" || perfil.id !== usuario.id){
+      feedback("painel-nivel-feedback", "Não consegui confirmar tua conta de membro aprovado. Sai da conta, entra de novo e tenta solicitar outra vez.", true);
+      return;
+    }
+    if(pedidoNivelPendente){
+      feedback("painel-nivel-feedback",
+        "Você já tem um pedido aguardando o Master: mudar para " + rotuloNivel(pedidoNivelPendente.para) +
+        ". Não enviei outro pedido. Teu nível continua " + rotuloNivel(perfil.nivel) + " até ele decidir.", true);
+      return;
+    }
+    if(novoNivel === perfil.nivel){
+      nivelPainelEditado = false;
+      feedback("painel-nivel-feedback",
+        "Teu nível já é " + rotuloNivel(perfil.nivel) + ". Escolhe um nível diferente pra solicitar a mudança.", true);
+      return;
+    }
+    enviandoPedidoNivel = true;
+    seletor.disabled = true;
+    btn.disabled = true;
+    btn.textContent = "Registrando pedido…";
+    // O pedido fica em mensagens_adm; o nível em perfis NÃO muda aqui.
+    // Só o Master aprova/recusa no Painel ADM (adm.html).
+    sb.from("mensagens_adm").select("*")
+      .eq("perfil_id", usuario.id).eq("assunto", "Mudança de nível").eq("status", "aberta")
+      .order("criado_em",{ascending:false}).limit(1)
+      .then(function(r){
+        if(r.error) throw r.error;
+        var existente = (r.data && r.data[0]) || null;
+        if(existente){
+          pedidoNivelPendente = {id:existente.id, para:nivelSolicitadoDe(existente), criado_em:existente.criado_em};
+          nivelPainelEditado = false;
+          renderPainelMembro();
+          feedback("painel-nivel-feedback",
+            "Você já tinha um pedido aguardando o Master: mudar para " + rotuloNivel(pedidoNivelPendente.para) +
+            ". Não enviei outro pedido. Teu nível continua " + rotuloNivel(perfil.nivel) + " até ele decidir.", true);
+          return null;
+        }
+        return sb.from("mensagens_adm").insert({
+          perfil_id: usuario.id,
+          assunto: "Mudança de nível",
+          texto: "[solicitacao-nivel] de=" + perfil.nivel + " para=" + novoNivel +
+            "\nSolicito mudar meu nível de " + rotuloNivel(perfil.nivel) + " para " + rotuloNivel(novoNivel) +
+            ". Aguardo autorização do Master — meu nível atual continua " + rotuloNivel(perfil.nivel) + " até a aprovação."
+        }).select().single();
+      })
+      .then(function(r){
+        if(!r) return; // já existia pedido aguardando
+        if(r.error) throw r.error;
+        pedidoNivelPendente = {id:r.data.id, para:novoNivel, criado_em:r.data.criado_em};
+        nivelPainelEditado = false;
+        renderPainelMembro();
+        feedback("painel-nivel-feedback",
+          "Pedido registrado! ⏳ Solicitação de " + rotuloNivel(perfil.nivel) + " para " + rotuloNivel(novoNivel) +
+          " aguardando autorização do Master. Teu nível continua " + rotuloNivel(perfil.nivel) +
+          " — só muda se ele aprovar. A resposta aparece em Clube > Minhas mensagens.");
+        toast("Pedido de nível enviado pro Master ⏳");
+      })
+      .catch(function(error){
+        feedback("painel-nivel-feedback",
+          "Não consegui registrar teu pedido agora. " + traduzirErro(error) +
+          (error && error.message ? " Detalhe: " + error.message : "") +
+          " Nenhum pedido foi enviado e teu nível continua " + rotuloNivel(perfil.nivel) +
+          " — confere a internet e toca em Solicitar mudança de nível de novo.", true);
+      })
+      .then(function(){
+        enviandoPedidoNivel = false;
+        renderPainelMembro();
+      });
+  });
   $("form-perfil").addEventListener("submit", function(ev){
     ev.preventDefault(); limparMsg();
     var btn=$("btn-perfil");
     comBotao(btn,"Salvando…",function(){
-      return sb.from("perfis").update({nome:$("perfil-nome").value.trim(), nivel:$("perfil-nivel").value, posicao:$("perfil-posicao").value}).eq("id",perfil.id)
+      // Sem nivel aqui de propósito: nível só muda com autorização do Master.
+      return sb.from("perfis").update({nome:$("perfil-nome").value.trim(), posicao:$("perfil-posicao").value}).eq("id",perfil.id)
         .select().single()
         .then(function(r){
           if(r.error) throw r.error;
-          perfil = r.data; renderTudo();
+          perfil = r.data; nivelPainelEditado = false; renderTudo();
           feedback("perfil-feedback","Perfil salvo! ✅");
         });
     });
@@ -1380,17 +1590,60 @@
       });
     });
   });
-  function sair(){
-    var fim = function(){
-      usuario=null; perfil=null; presencas=[]; pagamentos=[]; timesSorteados=null;
+  var saindoDaConta = false;
+  function sair(ev){
+    if(saindoDaConta) return;
+    var botoes = Array.prototype.slice.call(document.querySelectorAll("[data-sair-conta]"));
+    var clicado = ev && ev.currentTarget ? ev.currentTarget : null;
+    var textosAntes = botoes.map(function(btn){ return btn.textContent; });
+    function restaurarBotoes(){
+      botoes.forEach(function(btn, i){
+        btn.disabled = false;
+        btn.textContent = textosAntes[i];
+      });
+    }
+    function falhar(error){
+      saindoDaConta = false;
+      restaurarBotoes();
+      mostrarMsg(
+        "erro",
+        "Não consegui sair da conta agora. Confere a internet e toca em Sair da conta de novo — tua sessão continua aberta.",
+        error && error.message ? error.message : String(error || "Erro ao encerrar a sessão")
+      );
+    }
+    function fim(){
+      saindoDaConta = false;
+      usuario = null; perfil = null; presencas = []; pagamentos = []; perfisPorId = {};
+      linkGrupo = null; chavePix = null; timesSorteados = null; notaFeedback = 0; viewAtual = "inicio";
+      pedidoNivelPendente = null; nivelPainelEditado = false; enviandoPedidoNivel = false;
+      adm = { pendentes:[], bloqueados:[], membros:[], contatos:{}, mensagens:[], feedback:[] };
+      $("nav-adm").hidden = true;
+      $("painel-adm-row").hidden = true;
+      $("entrar-senha").value = "";
+      $("cad-senha").value = "";
+      restaurarBotoes();
       mostrarTela("tela-acesso"); trocarAba("entrar");
       buscarJogoEAvisos().then(renderPublico).catch(function(){});
       mostrarMsg("ok","Você saiu da conta. Até sexta! 🏐");
-    };
-    if(sb) sb.auth.signOut().then(fim).catch(fim); else fim();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    saindoDaConta = true;
+    botoes.forEach(function(btn){ btn.disabled = true; });
+    if(clicado) clicado.textContent = "Saindo da conta…";
+    limparMsg();
+
+    if(!sb){
+      falhar(new Error("A ligação com o banco do clube não carregou."));
+      return;
+    }
+    sb.auth.signOut().then(function(r){
+      if(r && r.error) throw r.error;
+      fim();
+    }).catch(falhar);
   }
-  ["btn-sair","btn-sair-pendente","btn-sair-completar"].forEach(function(id){
-    $(id).addEventListener("click", sair);
+  document.querySelectorAll("[data-sair-conta]").forEach(function(btn){
+    btn.addEventListener("click", sair);
   });
 
   /* ---------- Início da página ---------- */

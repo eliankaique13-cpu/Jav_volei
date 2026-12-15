@@ -39,6 +39,7 @@ label{font-weight:700}.msg{padding:14px;border-radius:12px;margin:12px 0;display
 <button class="btn-big" type="button" id="btn-atualizar">🔄 Atualizar listas</button>
 <button class="btn-big" type="button" id="btn-sair">Sair</button></div>
 
+<div class="card"><h2>🏐 Pedidos de mudança de nível</h2><p class="muted small">O membro solicita e o nível só muda com autorização do Master. ADM comum vê os pedidos, mas não aprova nem recusa.</p><div id="pedidos-nivel"></div></div>
 <div class="card"><h2>⏳ Membros pendentes</h2><div id="pendentes"></div></div>
 <div class="card"><h2>✅ Membros aprovados</h2><p class="muted small">Marcar pagamento 💰 e promover para ADM/Master.</p><div id="aprovados"></div></div>
 
@@ -61,6 +62,9 @@ function $(id){return document.getElementById(id)}
 function msg(t,erro){var m=$("msg");m.textContent=t;m.className="msg show "+(erro?"erro":"ok")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function valorDe(p){return p&&p.tipo==="mensalista"?10:3}
+function rotuloNivel(n){return{iniciante:"Iniciante",intermediario:"Intermediário",avancado:"Avançado"}[n]||n||"—"}
+function nivelSolicitadoDe(m){var x=/para=(iniciante|intermediario|avancado)/.exec((m&&m.texto)||"");return x?x[1]:null}
+function fmtQuando(ts){try{return new Date(ts).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
 function proximaSextaISO(){var d=new Date();var dia=d.getDay();var add=(5-dia+7)%7;if(add===0)add=7;d.setDate(d.getDate()+add);return d.toISOString().slice(0,10)}
 function mostrar(id){["tela-login","tela-barrado","tela-painel"].forEach(function(x){$(x).hidden=x!==id})}
 if(!sb){msg("Sem ligação com o banco. Recarrega a página.",true);return}
@@ -79,15 +83,26 @@ $("ola").textContent="Olá, "+perfil.nome+" ⚜️ ("+perfil.papel+")";mostrar("
 function carregar(){return Promise.all([
 sb.from("perfis").select("*").order("criado_em",{ascending:true}),
 sb.from("jogos").select("*").gte("data",new Date().toISOString().slice(0,10)).neq("status","cancelado").order("data",{ascending:true}).limit(1),
-sb.from("pagamentos").select("*").eq("status","pago")
+sb.from("pagamentos").select("*").eq("status","pago"),
+sb.from("mensagens_adm").select("*").eq("assunto","Mudança de nível").eq("status","aberta").order("criado_em",{ascending:true})
 ]).then(function(rs){if(rs[0].error)throw rs[0].error;jogo=rs[1].data&&rs[1].data[0]||null;
+var perfisPorId={};rs[0].data.forEach(function(p){perfisPorId[p.id]=p});
+if(rs[3].error){$("pedidos-nivel").innerHTML='<p class="muted">Não consegui carregar os pedidos de nível: '+esc(rs[3].error.message||rs[3].error)+'. Toca em Atualizar listas pra tentar de novo.</p>'}
+else{var pedidos=rs[3].data||[];var ehMaster=perfil.papel==="master";
+$("pedidos-nivel").innerHTML=pedidos.length?pedidos.map(function(m){var alvo=perfisPorId[m.perfil_id]||{};var para=nivelSolicitadoDe(m);
+return '<div class="pessoa"><strong>'+esc(alvo.nome||"Membro")+'</strong><br><span class="muted">Nível atual: '+esc(rotuloNivel(alvo.nivel))+' → solicitado: '+esc(rotuloNivel(para))+(m.criado_em?' • pedido em '+esc(fmtQuando(m.criado_em)):"")+'</span>'+
+(para?(ehMaster?
+'<button class="btn-big btn-ok" type="button" data-acao="aprovar-nivel" data-id="'+m.id+'">✅ Aprovar mudança para '+esc(rotuloNivel(para))+'</button>'+
+'<button class="btn-big btn-no" type="button" data-acao="recusar-nivel" data-id="'+m.id+'">❌ Recusar pedido</button>'
+:'<p class="muted">🔒 Só o Master autoriza mudança de nível. Você é ADM: pode ver o pedido, mas não aprovar nem recusar.</p>')
+:'<p class="muted">⚠️ Pedido sem nível válido no texto — não dá pra aprovar por aqui. Fala com o membro pra solicitar de novo pelo site.</p>')+'</div>'}).join(""):'<p class="muted">Nenhum pedido de mudança de nível aguardando. 🎉</p>'}
 var pagos={};(rs[2].data||[]).forEach(function(p){if(jogo&&p.jogo_id===jogo.id)pagos[p.perfil_id]=true});
 var pend=rs[0].data.filter(function(p){return p.status==="pendente"});
 var apr=rs[0].data.filter(function(p){return p.status==="aprovado"});
 $("pendentes").innerHTML=pend.length?pend.map(function(p){return '<div class="pessoa"><strong>'+esc(p.nome)+'</strong><br><span class="muted">'+esc(p.nivel||"")+" • "+esc(p.posicao||"")+'</span>'+
 '<button class="btn-big btn-ok" type="button" data-acao="aprovar" data-id="'+p.id+'">✅ Aprovar</button>'+
 '<button class="btn-big btn-no" type="button" data-acao="recusar" data-id="'+p.id+'">❌ Recusar</button></div>'}).join(""):'<p class="muted">Ninguém pendente agora. 🎉</p>';
-$("aprovados").innerHTML=apr.length?apr.map(function(p){return '<div class="pessoa"><strong>'+esc(p.nome)+'</strong> '+(pagos[p.id]?"💰":"")+'<br><span class="muted">'+esc(p.papel)+" • "+esc(p.tipo||"avulso")+" • R$ "+valorDe(p)+'</span>'+
+$("aprovados").innerHTML=apr.length?apr.map(function(p){return '<div class="pessoa"><strong>'+esc(p.nome)+'</strong> '+(pagos[p.id]?"💰":"")+'<br><span class="muted">'+esc(p.papel)+" • "+esc(rotuloNivel(p.nivel))+" • "+esc(p.tipo||"avulso")+" • R$ "+valorDe(p)+'</span>'+
 (jogo&&!pagos[p.id]?'<button class="btn-big btn-ok" type="button" data-acao="pagar" data-id="'+p.id+'">💰 Marcar pagamento</button>':"")+
 (p.papel==="membro"?'<button class="btn-big" type="button" data-acao="adm" data-id="'+p.id+'">⚜️ Promover para ADM</button>':"")+
 (p.papel!=="master"?'<button class="btn-big" type="button" data-acao="master" data-id="'+p.id+'">👑 Promover para Master</button>':"")+'</div>'}).join(""):'<p class="muted">Nenhum membro aprovado ainda.</p>';
@@ -97,7 +112,40 @@ $("btn-criar-jogo").addEventListener("click",function(){if(jogo){msg("Já existe
 sb.from("jogos").insert({data:proximaSextaISO(),hora:"19:00",local:"Praça do CRAS",vagas:24,status:"aberto",criado_por:perfil.id})
 .then(function(r){if(r.error)throw r.error;msg("Jogo de sexta criado! 🏐");return carregar()})
 .catch(function(e){msg("Não consegui criar o jogo: "+(e.message||e),true)})});
+function decidirNivel(b,aprovar){
+if(!perfil||perfil.papel!=="master"||perfil.status!=="aprovado"){msg("🔒 Só o Master autoriza mudança de nível. ADM comum não aprova nem recusa.",true);b.disabled=false;return}
+var textoAntes=b.textContent;b.textContent=aprovar?"Aprovando…":"Recusando…";
+var pedido=null,alvo=null,para=null;
+sb.from("mensagens_adm").select("*").eq("id",b.dataset.id).maybeSingle()
+.then(function(r){if(r.error)throw r.error;pedido=r.data;
+if(!pedido||pedido.assunto!=="Mudança de nível"||pedido.status!=="aberta")throw new Error("Esse pedido não está mais aguardando — pode já ter sido decidido. Atualiza as listas pra conferir.");
+para=nivelSolicitadoDe(pedido);
+if(!para)throw new Error("Esse pedido não traz um nível válido, então não dá pra aprovar por aqui.");
+return sb.from("perfis").select("*").eq("id",pedido.perfil_id).maybeSingle()})
+.then(function(r){if(r.error)throw r.error;alvo=r.data;
+if(!alvo)throw new Error("Não achei o perfil de quem pediu. Nada foi mudado.");
+if(aprovar&&alvo.status!=="aprovado")throw new Error(alvo.nome+" não está aprovado no momento, então o nível não foi mudado. O pedido continua aguardando.");
+var resposta=aprovar?
+"✅ Mudança de nível aprovada pelo Master: de "+rotuloNivel(alvo.nivel)+" para "+rotuloNivel(para)+".":
+"❌ Mudança de nível recusada pelo Master. Teu nível continua "+rotuloNivel(alvo.nivel)+".";
+// Fecha o pedido primeiro (só se ainda estiver aberto): evita dois Masters decidindo o mesmo pedido.
+return sb.from("mensagens_adm").update({status:aprovar?"respondida":"fechada",resposta:resposta})
+.eq("id",pedido.id).eq("status","aberta").select()})
+.then(function(r){if(r.error)throw r.error;
+if(!r.data||!r.data.length)throw new Error("Esse pedido acabou de ser decidido por outro Master. Atualiza as listas pra conferir — nada foi mudado por aqui.");
+if(!aprovar){msg("Pedido recusado. O nível de "+alvo.nome+" continua "+rotuloNivel(alvo.nivel)+".");return carregar()}
+if(alvo.nivel===para){msg(alvo.nome+" já estava no nível "+rotuloNivel(para)+". Pedido encerrado ✅");return carregar()}
+// Só aqui, depois da autorização do Master, o nível muda de verdade.
+return sb.from("perfis").update({nivel:para}).eq("id",alvo.id).select().single()
+.then(function(q){if(q.error)throw q.error;
+msg("Nível de "+alvo.nome+" mudou de "+rotuloNivel(alvo.nivel)+" para "+rotuloNivel(para)+" ✅");return carregar()})
+.catch(function(e){
+// Se o nível não mudou, reabre o pedido pra não perder a solicitação.
+return sb.from("mensagens_adm").update({status:"aberta",resposta:null}).eq("id",pedido.id)
+.then(function(){throw new Error("Não consegui mudar o nível de "+alvo.nome+" ("+(e.message||e)+"). O pedido voltou pra aguardando e o nível continua "+rotuloNivel(alvo.nivel)+".")})})})
+.catch(function(e){msg(e.message||String(e),true);b.disabled=false;b.textContent=textoAntes})}
 document.addEventListener("click",function(ev){var b=ev.target.closest("[data-acao]");if(!b)return;var id=b.dataset.id,a=b.dataset.acao;b.disabled=true;
+if(a==="aprovar-nivel"||a==="recusar-nivel"){decidirNivel(b,a==="aprovar-nivel");return}
 var q;
 if(a==="aprovar")q=sb.from("perfis").update({status:"aprovado"}).eq("id",id);
 else if(a==="recusar")q=sb.from("perfis").update({status:"bloqueado"}).eq("id",id);
