@@ -20,6 +20,33 @@
   .painel-nivel select{min-height:56px}
   .painel-nivel .btn{min-height:56px;margin-top:12px}
   .btn-sair-conta{min-height:56px}
+  .painel-historico{margin-top:18px;padding-top:4px;border-top:1.5px solid var(--line)}
+  .painel-historico .btn{min-height:56px;margin-top:12px}
+  .historico-lista{margin:10px 0 0;padding-left:20px}
+  .historico-lista li{margin:6px 0}
+  .faixa-lista-aberta{margin:0 0 16px;padding:16px;border-radius:16px;font-weight:800;background:var(--ok-bg);color:var(--ok-ink);border:1.5px solid var(--line)}
+  .faixa-lista-aberta .btn{min-height:56px;margin-top:12px}
+  .faixa-lista-aguardando{margin:0 0 16px;padding:16px;border-radius:16px;font-weight:800;background:var(--amber-bg);color:var(--amber-ink);border:1.5px solid var(--line)}
+  .faixa-lista-aguardando .btn{min-height:56px;margin-top:12px}
+  .agenda-botoes .btn{min-height:56px}
+  .faixa-aniversariantes{margin:0 0 16px;padding:16px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line)}
+  .faixa-aniversariantes h3{margin:0 0 8px}
+  .aniversariantes-lista{margin:8px 0 0;padding-left:20px}
+  .aniversariantes-lista li{margin:6px 0}
+  .campo-erro{display:none;margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--danger-bg);color:var(--danger);font-weight:700}
+  .campo-erro.show{display:block}
+  .adm-papel-acoes .btn{min-height:56px}
+  .faixa-promovido{margin:0 0 16px;padding:16px;border-radius:16px;background:var(--success-bg,#e8f7ee);border:1.5px solid var(--success,#2e9e5b);font-weight:700}
+  .faixa-promovido .btn{margin-top:12px;min-height:56px}
+  .avatar{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;border-radius:50%;overflow:hidden;background:var(--surface-muted,#eef1f6);border:1.5px solid var(--line);font-weight:900}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar-grande{width:96px;height:96px;min-width:96px;font-size:32px}
+  .foto-perfil-area{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:12px 0}
+  .foto-perfil-acoes{flex:1;min-width:220px}
+  .foto-perfil-acoes .btn{min-height:56px}
+  .regras-lista{margin:12px 0 0;padding-left:22px}
+  .regras-lista li{margin:10px 0}
+  a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   @media(max-width:560px){
     .painel-membro-resumo .summary-row .v{text-align:left}
   }
@@ -104,13 +131,17 @@
           <option value="libero">Líbero</option>
           <option value="ainda nao sei" selected>Ainda não sei</option>
         </select>
+        <label class="field" for="cad-nascimento">Data de nascimento <span class="req">*</span></label>
+        <input id="cad-nascimento" type="text" required inputmode="numeric" autocomplete="bday" maxlength="10" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" placeholder="DD/MM/AAAA" aria-describedby="cad-nascimento-hint cad-nascimento-erro" />
+        <p class="hint" id="cad-nascimento-hint">🎂 Pra gente lembrar do teu aniversário. A data completa só você e a administração veem; pros outros membros aparece no máximo dia e mês.</p>
+        <div class="campo-erro" id="cad-nascimento-erro" role="alert"></div>
         <label class="field" for="cad-telefone">Telefone / WhatsApp <span class="req">*</span></label>
         <input id="cad-telefone" type="tel" required minlength="8" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Ex.: 75 99999-9999" />
         <label class="field" for="cad-emergencia-nome">Contato de emergência — nome <span class="req">*</span></label>
         <input id="cad-emergencia-nome" type="text" required minlength="2" maxlength="60" placeholder="Nome de um parente" />
         <label class="field" for="cad-emergencia-telefone">Contato de emergência — telefone <span class="req">*</span></label>
         <input id="cad-emergencia-telefone" type="tel" required minlength="8" maxlength="20" inputmode="tel" placeholder="Ex.: 75 98888-8888" />
-        <p class="hint">🔒 Telefone e emergência ficam guardados separados: só você e o ADM ⚜️ veem. Nenhum outro membro enxerga teus números.</p>
+        <p class="hint">🔒 Telefone, emergência e data de nascimento completa ficam guardados separados: só você e a administração veem. Nenhum outro membro enxerga teus números nem teu ano de nascimento.</p>
         <div class="btn-row"><button class="btn btn-primary" id="btn-cadastrar" type="submit">📨 Criar conta e pedir aprovação</button></div>
       </form>
     </div>
@@ -207,13 +238,17 @@
           <option value="libero">Líbero</option>
           <option value="ainda nao sei" selected>Ainda não sei</option>
         </select>
+        <label class="field" for="comp-nascimento">Data de nascimento <span class="req">*</span></label>
+        <input id="comp-nascimento" type="text" required inputmode="numeric" autocomplete="bday" maxlength="10" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" placeholder="DD/MM/AAAA" aria-describedby="comp-nascimento-hint comp-nascimento-erro" />
+        <p class="hint" id="comp-nascimento-hint">🎂 A data completa só você e a administração veem; pros outros membros aparece no máximo dia e mês.</p>
+        <div class="campo-erro" id="comp-nascimento-erro" role="alert"></div>
         <label class="field" for="comp-telefone">Telefone / WhatsApp <span class="req">*</span></label>
         <input id="comp-telefone" type="tel" required minlength="8" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Ex.: 75 99999-9999" />
         <label class="field" for="comp-emergencia-nome">Contato de emergência — nome <span class="req">*</span></label>
         <input id="comp-emergencia-nome" type="text" required minlength="2" maxlength="60" placeholder="Nome de um parente" />
         <label class="field" for="comp-emergencia-telefone">Contato de emergência — telefone <span class="req">*</span></label>
         <input id="comp-emergencia-telefone" type="tel" required minlength="8" maxlength="20" inputmode="tel" placeholder="Ex.: 75 98888-8888" />
-        <p class="hint">🔒 Telefone e emergência só você e o ADM ⚜️ veem.</p>
+        <p class="hint">🔒 Telefone, emergência e data de nascimento completa só você e a administração veem.</p>
         <div class="btn-row">
           <button class="btn btn-primary" id="btn-completar" type="submit">📨 Gravar perfil e pedir aprovação</button>
         </div>
@@ -228,6 +263,9 @@
   <div id="app" hidden>
 
   <section id="view-inicio" class="view">
+    <div class="faixa-lista-aberta" id="faixa-lista-aberta" role="status" hidden></div>
+    <div class="faixa-promovido" id="faixa-promovido" role="status" hidden></div>
+    <div class="faixa-aniversariantes" id="faixa-aniversariantes" role="status" hidden></div>
     <div class="card" id="painel-membro">
       <div class="head-row"><h2>Painel do membro</h2><span class="pill" id="inicio-pill">Membro aprovado</span></div>
       <p class="lead" id="saudacao" style="font-weight:900;margin-bottom:4px">Fala, jogador!</p>
@@ -246,6 +284,20 @@
         <button class="btn btn-primary btn-block" id="btn-solicitar-nivel-painel" type="submit">Solicitar mudança de nível</button>
         <div class="feedback" id="painel-nivel-feedback" aria-live="polite"></div>
       </form>
+      <div class="painel-historico" id="painel-historico">
+        <h3 style="margin:0">📜 Meu histórico no JAV</h3>
+        <p class="hint">Só o que já está registrado no banco: presenças confirmadas em jogos passados, pagamentos marcados e pendências a conferir. Falta não tem registro próprio no banco, então ela não é inventada aqui.</p>
+        <div id="historico-membro" aria-live="polite"><div class="empty">Carregando teu histórico…</div></div>
+        <button class="btn btn-primary btn-block" id="btn-atualizar-historico" type="button">🔄 Atualizar meu histórico</button>
+        <h4 style="margin:18px 0 0">🎲 Times das sextas anteriores</h4>
+        <p class="hint">Os sorteios que o ADM ⚜️ salvou ficam guardados aqui pra todo mundo conferir.</p>
+        <div id="historico-times" aria-live="polite"><div class="empty">Carregando os times salvos…</div></div>
+      </div>
+      <div class="btn-row agenda-botoes">
+        <button class="btn btn-primary" type="button" data-acao="marcar-agenda">📅 Marcar na agenda</button>
+        <a class="btn btn-navy" id="link-google-agenda-painel" href="#" target="_blank" rel="noopener">📅 Abrir no Google Agenda</a>
+      </div>
+      <p class="hint">O botão gera o arquivo do evento da sexta (19h, Praça do CRAS) pra agenda do teu celular. O evento vai com 2 horas de duração — dá pra ajustar lá na agenda.</p>
       <div id="inicio-jogo"></div>
       <div id="inicio-pagamento"></div>
       <div class="btn-row painel-membro-acoes">
@@ -259,6 +311,7 @@
       <button class="btn quick-btn" type="button" data-go="times">🎲 Montar times</button>
       <button class="btn quick-btn" type="button" data-go="clube">⭐ Avaliar a sexta</button>
       <button class="btn quick-btn" type="button" data-go="clube" data-scroll="falar-adm-card">💬 Falar com o ADM ⚜️</button>
+      <button class="btn quick-btn" type="button" data-go="regras">📜 Regras do JAV</button>
     </div>
     <div class="btn-row" id="painel-adm-row" hidden>
       <a class="btn btn-primary btn-block" href="adm.html">⚜️ Painel ADM</a>
@@ -304,7 +357,7 @@
   <section id="view-times" class="view">
     <div class="card">
       <div class="head-row"><h2>Montar os times</h2><span class="pill blue" id="times-pill">—</span></div>
-      <p class="muted">Sorteio equilibrado pelo nível de cada jogador confirmado: os mais fortes são espalhados entre os times, então nenhum time fica apelão. Quem tá na lista de espera não entra no sorteio.</p>
+      <p class="muted">Sorteio equilibrado pelo nível de cada jogador confirmado, <strong>olhando o histórico</strong>: evita repetir os mesmos times e duplas das sextas anteriores e espalha quem já jogou muito e quem tá chegando. Quem tá na lista de espera não entra no sorteio.</p>
       <label class="field" id="formato-label">Quantos times?</label>
       <div class="seg" role="group" aria-labelledby="formato-label" id="formato-seg">
         <button type="button" data-times="2" aria-pressed="false">2 times<small>rachão</small></button>
@@ -315,10 +368,13 @@
       <div class="btn-row">
         <button class="btn btn-primary" id="btn-sortear" type="button">🎲 Sortear times equilibrados</button>
         <button class="btn btn-navy" id="btn-copiar-times" type="button" disabled>📋 Copiar times p/ WhatsApp</button>
+        <button class="btn btn-primary" id="btn-salvar-sorteio" type="button" disabled>💾 Salvar este sorteio no histórico</button>
       </div>
       <div class="feedback" id="times-feedback"></div>
       <div id="times-resultado"><div class="empty">Nenhum sorteio ainda. Confere quem confirmou na lista, escolhe o formato e toca em <strong>Sortear</strong> — dá pra embaralhar quantas vezes quiser até a galera aprovar.</div></div>
-      <p class="hint">⭐ = capitão do time (jogador de maior nível). O sorteio acontece só nesta tela — não altera a lista.</p>
+      <p class="hint">⭐ = capitão do time (jogador de maior nível). Sortear de novo não apaga nada: só o sorteio que o ADM tocar em <strong>Salvar este sorteio no histórico</strong> fica guardado e entra na conta dos próximos. Salvar de novo no mesmo jogo troca o sorteio salvo daquele jogo.</p>
+      <h3 style="margin-top:22px">📜 Times das sextas anteriores</h3>
+      <div id="sorteios-historico" aria-live="polite"><div class="empty">Carregando os times salvos…</div></div>
     </div>
   </section>
 
@@ -332,8 +388,20 @@
     </div>
 
     <div class="card">
+      <h2>👑 Painel de administradores</h2>
+      <p class="muted">Quem é Master e quem é ADM do JAV. Promoção e rebaixamento só pelo Master — ADM comum vê a lista, mas os botões ficam desligados pra ele.</p>
+      <div id="adm-administradores"></div>
+    </div>
+
+    <div class="card">
+      <h2>🎂 Aniversariantes do mês</h2>
+      <p class="muted">Lista da administração, com a data completa. Pros outros membros, no painel deles aparece só nome e dia/mês — sem ano.</p>
+      <div id="adm-aniversariantes"></div>
+    </div>
+
+    <div class="card">
       <h2>Cadastros pendentes <span class="pill amber" id="pend-count"></span></h2>
-      <p class="muted">Quem se cadastrou e espera tua aprovação. Telefone e emergência aparecem só aqui, só pra ADM.</p>
+      <p class="muted">Quem se cadastrou e espera tua aprovação. Telefone, emergência e data de nascimento completa aparecem só aqui, só pra administração.</p>
       <div id="adm-pendentes"></div>
       <div id="adm-bloqueados"></div>
     </div>
@@ -394,6 +462,33 @@
       <h2>Membros do clube</h2>
       <p class="muted small">Troca o tipo (avulso/mensalista) quando alguém fechar o mês. Papel de ADM/master só quem a administração indicar.</p>
       <div id="adm-membros"></div>
+    </div>
+  </section>
+
+  <section id="view-regras" class="view">
+    <div class="card">
+      <div class="head-row"><h2>📜 Regras do JAV</h2><span class="pill">Documento oficial</span></div>
+      <p class="lead">Regulamento Interno e Regras de Jogo da Associação Jardim Acácia Vôlei — diretrizes do baba e regras de jogo adaptadas da FIVB/VNL.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary btn-block" href="regras.pdf" target="_blank" rel="noopener" style="min-height:56px">📄 Abrir o PDF das regras</a>
+      </div>
+      <p class="hint">Abre o regulamento completo (6 páginas) pra ler direto do celular. As regras de jogo seguem a base oficial FIVB/VNL, com as adaptações do clube, e podem ser atualizadas com aviso prévio à comissão e aos atletas.</p>
+    </div>
+    <div class="card">
+      <h2>⭐ Regras mais importantes</h2>
+      <p class="muted">Resumo fiel do regulamento oficial, pra consultar rapidinho antes da sexta. Vale o texto completo do PDF.</p>
+      <ol class="regras-lista" id="regras-importantes">
+        <li><strong>Lista:</strong> abre toda segunda-feira no grupo oficial, com até 24 jogadores; lotou, os próximos vão pra lista de espera por ordem de envio.</li>
+        <li><strong>Valores:</strong> R$ 3,00 o dia avulso e R$ 10,00 a mensalidade, pra manutenção do material. Mensalista tem vaga garantida e entra automático na lista.</li>
+        <li><strong>Desistência:</strong> avisar no grupo com pelo menos 2 horas de antecedência. Faltar sem justificativa não tem reembolso e pode restringir a inscrição da semana seguinte se houver lista de espera.</li>
+        <li><strong>Pendência:</strong> com 3 pagamentos pendentes, a participação fica vetada até regularizar. Ajuste de prazo ou valor só tratando antes com a comissão.</li>
+        <li><strong>Times:</strong> preferencialmente sextetos (ou quartetos, se faltar gente). Os levantadores são identificados antes e escolhem os times em ida e volta, pra equilibrar.</li>
+        <li><strong>Enxerto:</strong> pra completar time, primeiro quem está de fora aguardando; depois, convidar alguém de um time que não está em quadra — e o enxerto volta pro time dele assim que for chamado.</li>
+        <li><strong>Arbitragem:</strong> voluntária, feita por quem está na folga, e nenhum jogo começa sem árbitro. Só o árbitro para a jogada: parar por conta própria antes do apito perde o ponto. A decisão do árbitro é final; em impasse, a comissão decide e o jogo retoma.</li>
+        <li><strong>Conduta:</strong> sem discussão ríspida, cobrança agressiva ou desrespeito. A escala é advertência verbal, retirada da partida e, em casos graves, suspensão ou afastamento analisado pela comissão.</li>
+        <li><strong>Segurança:</strong> durante as partidas, não treinar passe, saque ou toque nas laterais e no fundo da quadra — usa a área externa longe do jogo.</li>
+        <li><strong>Jogo (base FIVB/VNL adaptada):</strong> sem rodízio fixo obrigatório; saque em até 8 segundos, com um único lançamento e sem pisar na linha de fundo; até 3 toques por equipe; toque na rede entre as antenas e invasão completa por baixo são falta, e por cima só o bloqueio pode invadir, nas situações do regulamento.</li>
+      </ol>
     </div>
   </section>
 
@@ -476,6 +571,21 @@
     <div class="card">
       <h2>Meu perfil</h2>
       <div id="meu-perfil"></div>
+      <h3 style="margin-top:20px">📷 Foto de perfil</h3>
+      <p class="muted">Tua foto aparece na lista da sexta, no histórico e na análise interna de jogadores. Sem foto, o site mostra as iniciais do teu nome.</p>
+      <div class="foto-perfil-area">
+        <span class="avatar avatar-grande" id="foto-perfil-preview" aria-label="Prévia da tua foto de perfil">?</span>
+        <div class="foto-perfil-acoes">
+          <label class="field" for="foto-perfil-arquivo">Escolher foto do celular</label>
+          <input id="foto-perfil-arquivo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="foto-perfil-hint" />
+          <p class="hint" id="foto-perfil-hint">Foto quadrada fica melhor. O site corta e diminui a foto antes de enviar, pra não pesar no celular da galera. A foto fica guardada em área privada: só membro aprovado vê.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-enviar-foto" type="button">📷 Enviar minha foto</button>
+            <button class="btn btn-danger" id="btn-remover-foto" type="button">Remover foto</button>
+          </div>
+          <div class="feedback" id="foto-perfil-feedback" aria-live="polite"></div>
+        </div>
+      </div>
       <form id="form-perfil">
         <label class="field" for="perfil-nome">Nome</label>
         <input id="perfil-nome" type="text" required minlength="2" maxlength="60" autocomplete="name" />
@@ -486,6 +596,10 @@
           <option value="avancado">⭐ Avançado</option>
         </select>
         <p class="hint" id="perfil-nivel-hint">🔒 Nível não muda direto aqui: solicita no Painel do membro, na tela inicial, e só muda com autorização do Master.</p>
+        <label class="field" for="perfil-nascimento">Data de nascimento</label>
+        <input id="perfil-nascimento" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" placeholder="DD/MM/AAAA" aria-describedby="perfil-nascimento-hint perfil-nascimento-erro" />
+        <p class="hint" id="perfil-nascimento-hint">🎂 A data completa só você e a administração veem. Pros outros membros aparece no máximo dia e mês, na faixa de aniversariantes.</p>
+        <div class="campo-erro" id="perfil-nascimento-erro" role="alert"></div>
         <label class="field" for="perfil-posicao">Posição</label>
         <select id="perfil-posicao">
           <option value="levantador">Levantador</option>
@@ -517,6 +631,7 @@
     <button type="button" data-view="lista"><span class="ico">📋</span>Lista</button>
     <button type="button" data-view="times"><span class="ico">🎲</span>Times</button>
     <button type="button" data-view="adm" id="nav-adm" hidden><span class="ico">⚜️</span>ADM ⚜️</button>
+    <button type="button" data-view="regras"><span class="ico">📜</span>Regras</button>
     <button type="button" data-view="clube"><span class="ico">🏐</span>Clube</button>
   </div>
 </nav>
@@ -538,10 +653,17 @@
   var formatoTimes = 4, timesSorteados = null, notaFeedback = 0, viewAtual = "inicio";
   var linkGrupo = null, chavePix = null;
   var nivelPainelEditado = false, enviandoPedidoNivel = false, pedidoNivelPendente = null;
+  var historicoMembro = null, historicoErro = null, carregandoHistorico = false;
+  var sorteiosSalvos = [], sorteiosErro = null, salvandoSorteio = false, sorteioAtualSalvo = false;
+  var listaLiberacao = null, listaLiberacaoErro = null;
+  var meuContato = null, meuContatoErro = null;
+  var aniversariantesMes = [], aniversariantesErro = null;
+  var fotoUrls = {}, fotoUrlsErro = null, promovidoAvisoFechadoId = null;
 
   function $(id){ return document.getElementById(id); }
   function esc(t){ var d=document.createElement("div"); d.textContent = t==null?"":String(t); return d.innerHTML; }
   function ehAdm(){ return perfil && (perfil.papel==="adm" || perfil.papel==="master") && perfil.status==="aprovado"; }
+  function ehMaster(){ return perfil && perfil.papel==="master" && perfil.status==="aprovado"; }
   function primeiroNome(n){ return String(n||"").trim().split(/\s+/)[0] || "jogador"; }
   function rotuloNivel(n){ return {iniciante:"Iniciante",intermediario:"Intermediário",avancado:"Avançado"}[n] || n || "—"; }
   function nivelSolicitadoDe(m){
@@ -579,6 +701,171 @@
     catch(e){ return ""; }
   }
 
+  /* ---------- Aniversário: data completa privada, dia/mês pros membros ---------- */
+  var MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  function mascaraDataNascimento(el){
+    if(!el) return;
+    el.addEventListener("input", function(){
+      var v = el.value.replace(/\D/g,"").slice(0,8);
+      if(v.length>4) v = v.slice(0,2)+"/"+v.slice(2,4)+"/"+v.slice(4);
+      else if(v.length>2) v = v.slice(0,2)+"/"+v.slice(2);
+      el.value = v;
+      validarCampoNascimento(el, false);
+    });
+    el.addEventListener("blur", function(){ validarCampoNascimento(el, true); });
+  }
+  function analisarDataNascimento(texto, obrigatoria){
+    var v = String(texto||"").trim();
+    if(!v){
+      return obrigatoria
+        ? {ok:false, erro:"Falta a data de nascimento. Digita no formato DD/MM/AAAA, por exemplo 05/03/1998."}
+        : {ok:true, iso:null};
+    }
+    var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+    if(!m) return {ok:false, erro:"Data de nascimento incompleta. Digita dia, mês e ano no formato DD/MM/AAAA, por exemplo 05/03/1998."};
+    var dia=+m[1], mes=+m[2], ano=+m[3];
+    var d = new Date(Date.UTC(ano,mes-1,dia));
+    if(ano<1900 || d.getUTCFullYear()!==ano || d.getUTCMonth()!==mes-1 || d.getUTCDate()!==dia){
+      return {ok:false, erro:"Essa data de nascimento não existe no calendário. Confere dia, mês e ano e digita de novo."};
+    }
+    var iso = m[3]+"-"+m[2]+"-"+m[1];
+    if(iso>hojeSP()) return {ok:false, erro:"A data de nascimento não pode estar no futuro. Confere o ano e digita de novo."};
+    return {ok:true, iso:iso, dia:dia, mes:mes, ano:ano};
+  }
+  function validarCampoNascimento(el, mostrarErro){
+    if(!el) return {ok:true, iso:null};
+    var obrigatoria = el.required || el.id==="cad-nascimento" || el.id==="comp-nascimento";
+    var r = analisarDataNascimento(el.value, obrigatoria);
+    var erroEl = $(el.id+"-erro");
+    if(erroEl){
+      erroEl.textContent = (!r.ok && (mostrarErro || el.value.trim())) ? r.erro : "";
+      erroEl.className = "campo-erro" + ((!r.ok && (mostrarErro || el.value.trim())) ? " show" : "");
+    }
+    el.setCustomValidity(r.ok ? "" : r.erro);
+    el.setAttribute("aria-invalid", r.ok ? "false" : "true");
+    return r;
+  }
+  function fmtDataNascimento(iso){
+    if(!iso) return "—";
+    var p=String(iso).slice(0,10).split("-");
+    return p.length===3 ? p[2]+"/"+p[1]+"/"+p[0] : String(iso);
+  }
+  function mesAtualSP(){ return +hojeSP().slice(5,7); }
+  function diaAtualSP(){ return +hojeSP().slice(8,10); }
+  function idadeQueFaz(iso){
+    var ano=+String(iso).slice(0,4), anoAtual=+hojeSP().slice(0,4);
+    return anoAtual-ano;
+  }
+
+  /* ---------- Liberação semiautomática da lista ----------
+     Domingo: aguardando. Segunda: só o Master autoriza e libera.
+     O registro fica em configuracoes.lista_liberacao; jogos.status
+     continua sendo a trava que o banco já usa pra presença. */
+  function segundaDaSemanaISO(dataJogo){
+    var d = parseData(dataJogo || proximaSextaISO());
+    var voltar = (d.getUTCDay() + 6) % 7; // segunda = começo da semana
+    d.setUTCDate(d.getUTCDate() - voltar);
+    return isoDe(d);
+  }
+  function agoraSP(){
+    try{
+      var partes = new Intl.DateTimeFormat("en-CA",{
+        timeZone:"America/Sao_Paulo", year:"numeric", month:"2-digit", day:"2-digit",
+        hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+      }).formatToParts(new Date());
+      var m={}; partes.forEach(function(x){ m[x.type]=x.value; });
+      return m.year+"-"+m.month+"-"+m.day+"T"+m.hour+":"+m.minute;
+    }catch(e){ return hojeSP()+"T00:00"; }
+  }
+  function prazoConfirmacaoISO(dataJogo){
+    var d=parseData(dataJogo || proximaSextaISO());
+    d.setUTCDate(d.getUTCDate()-1); // quinta-feira, véspera da sexta
+    return isoDe(d);
+  }
+  function configListaDoJogo(){
+    if(!jogo || !listaLiberacao) return null;
+    if(listaLiberacao.jogo_id && listaLiberacao.jogo_id === jogo.id) return listaLiberacao;
+    if(!listaLiberacao.jogo_id && listaLiberacao.data === jogo.data) return listaLiberacao;
+    return null;
+  }
+  function estadoLista(){
+    var dataJogo = jogo ? jogo.data : proximaSextaISO();
+    var segunda = segundaDaSemanaISO(dataJogo);
+    var chegouSegunda = hojeSP() >= segunda;
+    var cfg = configListaDoJogo();
+    var prazoData = prazoConfirmacaoISO(dataJogo);
+    var base = {
+      dataJogo:dataJogo, segunda:segunda, chegouSegunda:chegouSegunda,
+      cfg:cfg, aberta:false, aguardando:false, liberada:false,
+      prazoData:prazoData,
+      prazoTexto:"quinta-feira, " + fmtData(prazoData) + ", às 20h",
+      prazoEncerrado: agoraSP() > prazoData + "T20:00",
+      prazoReaberto: !!(cfg && cfg.prazo_reaberto === true),
+      confirmacaoAberta:false
+    };
+    if(!jogo){
+      base.codigo = "sem-jogo"; base.aguardando = true;
+      base.rotulo = "Aguardando autorização do Master";
+      return base;
+    }
+    if(listaLiberacaoErro){
+      base.codigo = "erro"; base.aguardando = true;
+      base.rotulo = "Não consegui conferir a liberação";
+      return base;
+    }
+    if(cfg && cfg.estado === "aguardando"){
+      base.codigo = "aguardando"; base.aguardando = true;
+      base.rotulo = "Aguardando autorização do Master";
+      return base;
+    }
+    if(cfg && cfg.estado === "liberada"){
+      base.liberada = true;
+      if(jogo.status === "aberto"){
+        base.codigo = "liberada"; base.aberta = true;
+        base.confirmacaoAberta = !base.prazoEncerrado || base.prazoReaberto;
+        base.rotulo = base.prazoEncerrado
+          ? (base.prazoReaberto ? "Lista liberada · prazo reaberto pela administração" : "Lista liberada · confirmações encerradas quinta 20h")
+          : "Lista liberada · confirma até quinta 20h";
+      } else {
+        base.codigo = "liberada-fechada"; base.rotulo = "Liberada pelo Master · lista fechada";
+      }
+      return base;
+    }
+    if(jogo.status === "aberto"){
+      // Lista antiga, já aberta antes desta regra: não fecha sozinha.
+      base.codigo = "liberada"; base.aberta = true; base.liberada = true; base.legada = true;
+      base.confirmacaoAberta = !base.prazoEncerrado || base.prazoReaberto;
+      base.rotulo = base.prazoEncerrado
+        ? (base.prazoReaberto ? "Lista liberada · prazo reaberto pela administração" : "Lista liberada · confirmações encerradas quinta 20h")
+        : "Lista liberada · confirma até quinta 20h";
+      return base;
+    }
+    base.codigo = "aguardando"; base.aguardando = true;
+    base.rotulo = "Aguardando autorização do Master";
+    return base;
+  }
+  function textoAguardandoLista(estado){
+    estado = estado || estadoLista();
+    if(estado.codigo === "erro"){
+      return "⚠️ Não consegui conferir se o Master já liberou a lista. Recarrega a página ou toca em Atualizar — por segurança, confirmar presença fica desligado até conferir.";
+    }
+    if(!estado.chegouSegunda){
+      return "⏳ A lista abre na segunda-feira, " + fmtData(estado.segunda) +
+        ", depois que o Master autorizar. No domingo ela fica só aguardando autorização — ninguém confirma antes.";
+    }
+    return "⏳ A segunda-feira já chegou, mas a lista ainda aguarda autorização do Master. Assim que ele liberar, o botão de confirmar presença acende aqui.";
+  }
+  function motivoNaoAutorizar(estado){
+    estado = estado || estadoLista();
+    var motivos = [];
+    if(!jogo) motivos.push("primeiro cria o jogo da sexta, que nasce aguardando liberação");
+    if(!ehMaster()) motivos.push("só Master autoriza a liberação da lista — ADM comum não autoriza");
+    if(jogo && !estado.chegouSegunda) motivos.push("a liberação só pode sair a partir de segunda-feira, " + fmtData(estado.segunda));
+    if(estado.aberta) motivos.push("a lista já está liberada");
+    if(estado.codigo === "liberada-fechada") motivos.push("o Master já autorizou; agora é só reabrir a lista");
+    return motivos;
+  }
+
   var toastTimer = null;
   function toast(texto){
     var el = $("toast"); el.textContent = texto; el.classList.add("show");
@@ -607,7 +894,10 @@
     if(b.indexOf("nao esta aberta")>-1 || b.indexOf("não está aberta")>-1) return "A lista deste jogo não está aberta. Fala com o ADM ⚜️.";
     if(b.indexOf("duplicate key")>-1 || b.indexOf("already exists")>-1) return "Você já está nessa lista — esse registro já existe.";
     if(b.indexOf("row-level security")>-1 || b.indexOf("violates row-level")>-1) return "O banco recusou pelas regras de acesso. Se teu cadastro ainda não foi aprovado, é por isso — espera o ADM ⚜️ liberar.";
-    if(b.indexOf("check constraint")>-1) return "Algum campo ficou fora do combinado. Confira nome, telefone e emergência e tente de novo.";
+    if(b.indexOf("foto_path")>-1 || b.indexOf("avatares")>-1 || b.indexOf("bucket")>-1) return "A área de foto de perfil ainda não foi ativada no banco pela administração. Sem foto, o site mostra as iniciais do nome.";
+    if(b.indexOf("quinta")>-1 && b.indexOf("20h")>-1) return "As confirmações encerraram na quinta-feira, 20h. Só ADM ou Master pode reabrir depois do prazo.";
+    if(b.indexOf("data_nascimento")>-1 || b.indexOf("aniversariantes_do_mes")>-1) return "O campo de aniversário ainda não foi ativado no banco pela administração. Tua conta pode ter sido criada; fala com o Master pra ativar e completar o cadastro.";
+    if(b.indexOf("check constraint")>-1) return "Algum campo ficou fora do combinado. Confira nome, data de nascimento, telefone e emergência e tente de novo.";
     return "Algo deu errado. O detalhe está logo abaixo — se travar aqui, manda um print pro ADM ⚜️.";
   }
   function erroMsg(error){ mostrarMsg("erro", traduzirErro(error), error && error.message); }
@@ -620,7 +910,7 @@
   }
   function irPara(view, scrollId){
     viewAtual = view;
-    ["inicio","lista","times","adm","clube"].forEach(function(v){
+    ["inicio","lista","times","adm","regras","clube"].forEach(function(v){
       $("view-"+v).classList.toggle("active", v===view);
     });
     document.querySelectorAll("#bottom-nav button").forEach(function(b){
@@ -642,11 +932,19 @@
       avisos = (!rs[1].error && rs[1].data) || [];
     });
   }
+  function buscarPerfisLista(){
+    return sb.from("perfis").select("id,nome,nivel,posicao,tipo,papel,status,foto_path")
+      .then(function(r){
+        if(!r.error) return r;
+        // Coluna de foto ainda não ativada no banco: lista continua, com iniciais.
+        return sb.from("perfis").select("id,nome,nivel,posicao,tipo,papel,status");
+      });
+  }
   function buscarLista(){
     if(!jogo){ presencas=[]; pagamentos=[]; return Promise.resolve(); }
     return Promise.all([
       sb.from("presencas").select("*").eq("jogo_id", jogo.id).order("confirmado_em",{ascending:true}),
-      sb.from("perfis").select("id,nome,nivel,posicao,tipo,papel,status"),
+      buscarPerfisLista(),
       sb.from("pagamentos").select("*").eq("status","pago")
     ]).then(function(rs){
       if(rs[0].error) throw rs[0].error;
@@ -654,6 +952,64 @@
       perfisPorId = {};
       ((rs[1].data)||[]).forEach(function(p){ perfisPorId[p.id]=p; });
       pagamentos = (!rs[2].error && rs[2].data) || [];
+      return buscarFotosPerfis(Object.keys(perfisPorId).map(function(id){ return perfisPorId[id]; }));
+    });
+  }
+  function iniciaisNome(nome){
+    var partes=String(nome||"?").trim().split(/\s+/).filter(Boolean);
+    if(!partes.length) return "?";
+    var ini=partes[0].charAt(0);
+    if(partes.length>1) ini+=partes[partes.length-1].charAt(0);
+    return ini.toUpperCase();
+  }
+  function htmlAvatar(p, grande){
+    var nome=p && p.nome ? p.nome : "Jogador";
+    var caminho=p && p.foto_path ? p.foto_path : null;
+    var url=caminho ? fotoUrls[caminho] : null;
+    return '<span class="avatar'+(grande?' avatar-grande':'')+'" aria-hidden="true">'+
+      (url ? '<img src="'+esc(url)+'" alt="" loading="lazy" />' : esc(iniciaisNome(nome)))+'</span>';
+  }
+  function buscarFotosPerfis(lista){
+    var caminhos=[];
+    (lista||[]).forEach(function(p){
+      if(p && p.foto_path && !fotoUrls[p.foto_path] && caminhos.indexOf(p.foto_path)<0) caminhos.push(p.foto_path);
+    });
+    if(!caminhos.length || !sb.storage) return Promise.resolve();
+    return sb.storage.from("avatares").createSignedUrls(caminhos, 3600)
+      .then(function(r){
+        if(r.error) throw r.error;
+        (r.data||[]).forEach(function(item){
+          if(item && item.path && item.signedUrl) fotoUrls[item.path]=item.signedUrl;
+        });
+        fotoUrlsErro=null;
+      })
+      .catch(function(e){ fotoUrlsErro=e; /* sem foto assinada, ficam as iniciais */ });
+  }
+  function subirPrimeiroEsperaSeVaga(){
+    // A trava de verdade é o gatilho no banco (SQL preparado): cancelou,
+    // o primeiro da espera sobe sozinho. Isto aqui é só reforço na tela,
+    // pra quando quem cancelou é ADM/Master e o banco ainda não tem o gatilho.
+    if(!jogo) return Promise.resolve(null);
+    return buscarLista().then(function(){
+      var fila=espera(), conf=confirmados();
+      if(!fila.length || conf.length>=(jogo.vagas||24)) return null;
+      var primeiro=fila[0];
+      var nome=nomeDe(primeiro.perfil_id);
+      return sb.from("presencas").update({
+          espera:false, promovido_de_espera:true, promovido_em:new Date().toISOString()
+        }).eq("id",primeiro.id)
+        .then(function(r){
+          if(r.error){
+            return sb.from("presencas").update({espera:false}).eq("id",primeiro.id)
+              .then(function(q){ if(q.error) throw q.error; return nome; });
+          }
+          return nome;
+        })
+        .then(function(nomeSubiu){ return buscarLista().then(function(){ return nomeSubiu; }); })
+        .catch(function(){ return buscarLista().then(function(){
+          var agora=presencas.filter(function(x){ return x.id===primeiro.id; })[0];
+          return agora && !agora.espera ? nome : null;
+        }); });
     });
   }
   function pagosDoJogo(){
@@ -678,14 +1034,14 @@
   }
   function htmlJogoPublico(){
     if(jogo){
-      return '<p class="lead">Próximo baba: <strong>'+esc(fmtData(jogo.data))+'</strong>, às <strong>'+esc(fmtHora(jogo.hora))+'</strong>, na <strong>'+esc(jogo.local)+'</strong> — '+esc(jogo.vagas)+' vagas'+(jogo.status==="fechado" ? ' · <strong>lista fechada</strong>' : '')+'.</p>';
+      return '<p class="lead">Próximo baba: <strong>'+esc(fmtData(jogo.data))+'</strong>, às <strong>'+esc(fmtHora(jogo.hora))+'</strong>, na <strong>'+esc(jogo.local)+'</strong> — '+esc(jogo.vagas)+' vagas'+(jogo.status==="fechado" ? ' · <strong>lista aguardando liberação do Master na segunda-feira</strong>' : ' · <strong>lista liberada</strong>')+'.</p>';
     }
-    return '<p class="lead">O próximo baba é <strong>'+esc(fmtData(proximaSextaISO()))+'</strong>, às <strong>19h</strong>, na <strong>Praça do CRAS</strong>.</p><p class="muted">A lista dessa sexta ainda não foi aberta no site — o ADM ⚜️ abre por aqui. Faz teu cadastro que, depois de aprovado, você confirma presença direto na lista.</p>';
+    return '<p class="lead">O próximo baba é <strong>'+esc(fmtData(proximaSextaISO()))+'</strong>, às <strong>19h</strong>, na <strong>Praça do CRAS</strong>.</p><p class="muted">A lista abre na segunda-feira, depois que o Master autorizar. Faz teu cadastro que, depois de aprovado e da lista liberada, você confirma presença direto por aqui.</p>';
   }
   function renderPublico(){
     $("publico-jogo").innerHTML = htmlJogoPublico();
-    $("publico-jogo-pill").textContent = jogo ? (jogo.status==="aberto" ? "Lista aberta" : "Lista fechada") : "Lista em breve";
-    $("hero-status").textContent = jogo ? (jogo.status==="aberto" ? "Lista aberta · "+fmtDataCurta(jogo.data) : "Lista fechada") : "Sexta · 19h";
+    $("publico-jogo-pill").textContent = jogo ? (jogo.status==="aberto" ? "Lista liberada" : "Aguardando o Master") : "Abre segunda";
+    $("hero-status").textContent = jogo ? (jogo.status==="aberto" ? "Lista liberada · "+fmtDataCurta(jogo.data) : "Aguardando o Master") : "Sexta · 19h";
     var tem = avisos.length>0;
     $("publico-avisos-card").hidden = !tem;
     if(tem) renderAvisos("publico-avisos", 5);
@@ -694,20 +1050,31 @@
   /* ---------- Início / Lista ---------- */
   function htmlAcaoPresenca(){
     var minha = minhaPresenca();
+    var estado = estadoLista();
     if(!jogo){
-      var admBtn = ehAdm() ? '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="criar-jogo">⚜️ Criar o jogo de '+esc(fmtDataCurta(proximaSextaISO()))+' (sexta, 19h, 24 vagas)</button></div>' : '';
-      return '<div class="empty">A lista da próxima sexta (<strong>'+esc(fmtData(proximaSextaISO()))+'</strong>) ainda não foi aberta no site.'+(ehAdm() ? ' Como ADM, você pode criar o jogo agora:' : ' O ADM ⚜️ abre a lista por aqui — fica de olho nos avisos.')+'</div>'
+      var admBtn = ehAdm() ? '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="criar-jogo">⚜️ Criar o jogo de '+esc(fmtDataCurta(proximaSextaISO()))+' aguardando liberação</button></div>' : '';
+      return '<div class="empty">' + esc(textoAguardandoLista(estado)) + '</div>'
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
         +'<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button></div>'
-        +'<p class="hint">Os botões liberam assim que a lista da sexta for aberta.</p>'+admBtn;
+        +'<p class="hint">Botão desligado porque a lista ainda não foi liberada pelo Master. Ele acende na segunda-feira, depois da autorização.</p>'+admBtn;
     }
-    if(jogo.status!=="aberto"){
-      return '<div class="empty">🔒 A lista de <strong>'+esc(fmtData(jogo.data))+'</strong> está <strong>fechada</strong>.'+(minha ? ' Teu nome '+(minha.espera?'está na lista de espera.':'está confirmado ✅.') : ' Teu nome não está na lista.')+'</div>'
+    if(estado.aguardando){
+      return '<div class="empty">' + esc(textoAguardandoLista(estado)) +
+        (minha ? ' Teu nome já aparece '+(minha.espera?'na lista de espera.':'entre os confirmados.') : '') + '</div>'
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
         +(minha
           ? '<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
           : '<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button>')
-        +'</div>';
+        +'</div>'
+        +'<p class="hint">Botão desligado porque a lista está aguardando autorização do Master. ADM comum não libera — só o Master, a partir de segunda-feira.</p>';
+    }
+    if(!estado.aberta){
+      return '<div class="empty">🔒 A lista de <strong>'+esc(fmtData(jogo.data))+'</strong> foi liberada pelo Master, mas está <strong>fechada</strong> agora.'+(minha ? ' Teu nome '+(minha.espera?'está na lista de espera.':'está confirmado ✅.') : ' Teu nome não está na lista.')+'</div>'
+        +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
+        +(minha
+          ? '<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
+          : '<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button>')
+        +'</div><p class="hint">Botão desligado porque a lista foi fechada depois da liberação. Se reabrir, ele acende de novo.</p>';
     }
     if(minha && !minha.espera){
       return '<div class="feedback show">✅ Presença confirmada pra '+esc(fmtData(jogo.data))+'! Chega 15 min antes pra montar a rede.</div>'
@@ -717,20 +1084,27 @@
     }
     if(minha && minha.espera){
       var pos = espera().map(function(p){return p.perfil_id;}).indexOf(perfil.id)+1;
-      return '<div class="feedback show warn">⏳ Você está na lista de espera (posição '+pos+'). Se abrir vaga, o ADM ⚜️ te sobe pra lista.</div>'
+      return '<div class="feedback show warn">⏳ Você está na lista de espera (posição '+pos+'). Se alguém cancelar, você sobe sozinho pra lista — e o aviso aparece no teu painel.</div>'
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>⏳ Na lista de espera</button>'
         +'<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
         +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>';
     }
+    if(estado.prazoEncerrado && !estado.prazoReaberto){
+      return '<div class="feedback show warn">🔒 As confirmações encerraram na '+esc(estado.prazoTexto)+'. Teu nome não entrou nesta lista.</div>'
+        +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
+        +'<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button>'
+        +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>'
+        +'<p class="hint">Botão desligado porque o prazo de confirmação acabou (quinta-feira, 20h). Só ADM ou Master pode reabrir as confirmações depois do prazo.</p>';
+    }
     var cheia = confirmados().length >= jogo.vagas;
     return '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="confirmar">'+(cheia ? '⏳ Entrar na lista de espera' : '✅ Confirmar presença')+'</button>'
       +'<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button></div>'
-      + (cheia ? '<p class="hint">As '+esc(jogo.vagas)+' vagas encheram — quem confirmar agora entra na espera, por ordem de chegada.</p>' : '<p class="hint">Confirmou e não vai poder ir? Volta aqui e toca em <strong>Cancelar minha inscrição</strong>.</p>');
+      + (cheia ? '<p class="hint">As '+esc(jogo.vagas)+' vagas encheram — quem confirmar agora entra na espera, por ordem de chegada. Se alguém cancelar, o primeiro da espera sobe sozinho.</p>' : '<p class="hint">Confirmação até '+esc(estado.prazoTexto)+'.</p><p class="hint">Confirmou e não vai poder ir? Volta aqui e toca em <strong>Cancelar minha inscrição</strong> — o primeiro da espera sobe sozinho pra tua vaga.</p>');
   }
   function htmlPagamento(){
     var pagos = pagosDoJogo();
     var status = !jogo
-      ? '<p class="hint" style="margin-top:16px">💰 Teu valor: <strong>'+reais(valorDe(perfil))+'</strong> '+(perfil.tipo==="mensalista"?"no mês":"na sexta")+'. A lista ainda não abriu, mas o botão de pagar já fica aqui.</p>'
+      ? '<p class="hint" style="margin-top:16px">💰 Teu valor: <strong>'+reais(valorDe(perfil))+'</strong> '+(perfil.tipo==="mensalista"?"no mês":"na sexta")+'. A lista ainda aguarda liberação do Master, mas o botão de pagar já fica aqui.</p>'
       : (pagos[perfil.id]
           ? '<div class="feedback show" style="margin-top:16px">💰 Teu pagamento tá marcado como pago. Valeu!</div>'
           : '<div class="feedback show warn" style="margin-top:16px">Teu pagamento de '+reais(valorDe(perfil))+' ainda não tá marcado. Paga no Pix e avisa o ADM ⚜️ pra marcar teu 💰.</div>');
@@ -740,26 +1114,306 @@
   }
   function rotuloPresencaMembro(){
     var minha = minhaPresenca();
-    if(!jogo) return "Lista ainda não aberta";
+    var estado = estadoLista();
+    if(estado.aguardando) return estado.codigo === "erro" ? "Liberação não conferida" : "Aguardando autorização do Master";
     if(minha && !minha.espera) return "✅ Confirmada";
     if(minha && minha.espera){
       var pos = espera().map(function(p){ return p.perfil_id; }).indexOf(perfil.id) + 1;
       return "⏳ Lista de espera" + (pos > 0 ? " · posição " + pos : "");
     }
-    return jogo.status === "aberto" ? "Ainda não confirmada" : "Não está na lista · lista fechada";
+    return estado.aberta ? "Ainda não confirmada" : "Não está na lista · lista fechada";
   }
   function rotuloPagamentoMembro(){
     var valor = reais(valorDe(perfil)) + (perfil.tipo === "mensalista" ? " no mês" : " na sexta");
-    if(!jogo) return valor + " · marcação aparece quando o próximo jogo abrir";
+    if(!jogo) return valor + " · marcação aparece quando a lista for liberada";
     return pagosDoJogo()[perfil.id] ? "💰 Pago · " + valor : "Pendente · " + valor;
+  }
+
+  /* ---------- Histórico do membro (só tabelas existentes) ---------- */
+  function mesDe(iso){ return iso ? String(iso).slice(0,7) : ""; }
+  function rotuloMes(mes){
+    var nomes = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+    var p = String(mes||"").split("-");
+    return p.length===2 ? nomes[(+p[1])-1] + "/" + p[0] : mes;
+  }
+  // jogosPassados: jogos com data < hoje, não cancelados. presencasAlvo/pagamentosAlvo: só do membro.
+  // Não existe registro de falta nas tabelas: falta nunca é calculada nem inventada.
+  function calcularHistorico(alvo, jogosPassados, presencasAlvo, pagamentosAlvo){
+    var jogoPorId = {};
+    jogosPassados.forEach(function(j){ jogoPorId[j.id] = j; });
+    var confirmadas = presencasAlvo.filter(function(pr){ return !pr.espera && jogoPorId[pr.jogo_id]; })
+      .map(function(pr){ return jogoPorId[pr.jogo_id]; })
+      .sort(function(a,b){ return String(b.data).localeCompare(String(a.data)); });
+    var esperas = presencasAlvo.filter(function(pr){ return pr.espera && jogoPorId[pr.jogo_id]; }).length;
+    var pagos = pagamentosAlvo.filter(function(pg){ return pg.status === "pago"; })
+      .sort(function(a,b){ return String(b.pago_em||b.criado_em||"").localeCompare(String(a.pago_em||a.criado_em||"")); });
+    var totalPago = pagos.reduce(function(soma,pg){ return soma + Number(pg.valor||0); }, 0);
+    function pagamentoCobre(j){
+      return pagos.some(function(pg){
+        return pg.jogo_id === j.id || mesDe(pg.mes_referencia) === mesDe(j.data);
+      });
+    }
+    // Pendência estimada pela regra ATUAL do cadastro (tipo pode ter mudado no passado):
+    // avulso = cada sexta confirmada sem pagamento; mensalista = cada mês com presença sem pagamento.
+    var pendencias = [];
+    if(alvo && alvo.tipo === "mensalista"){
+      var meses = {};
+      confirmadas.forEach(function(j){ meses[mesDe(j.data)] = true; });
+      Object.keys(meses).sort().reverse().forEach(function(mes){
+        var coberto = pagos.some(function(pg){
+          return mesDe(pg.mes_referencia) === mes ||
+            (pg.jogo_id && jogoPorId[pg.jogo_id] && mesDe(jogoPorId[pg.jogo_id].data) === mes);
+        });
+        if(!coberto) pendencias.push({rotulo:"Mensalidade de " + rotuloMes(mes), valor:valorDe(alvo)});
+      });
+    } else {
+      confirmadas.forEach(function(j){
+        if(!pagamentoCobre(j)) pendencias.push({rotulo:"Sexta de " + fmtData(j.data), valor:valorDe(alvo)});
+      });
+    }
+    // Pagamento lançado como pendente no banco e ainda não contado acima entra também.
+    pagamentosAlvo.filter(function(pg){ return pg.status === "pendente"; }).forEach(function(pg){
+      var j = pg.jogo_id ? jogoPorId[pg.jogo_id] : null;
+      var jaContado = j && pendencias.some(function(pd){ return pd.rotulo.indexOf(fmtData(j.data)) > -1; });
+      var mesContado = pg.mes_referencia && pendencias.some(function(pd){ return pd.rotulo.indexOf(rotuloMes(mesDe(pg.mes_referencia))) > -1; });
+      if(!jaContado && !mesContado){
+        pendencias.push({
+          rotulo: j ? "Pagamento pendente da sexta de " + fmtData(j.data)
+                     : "Pagamento pendente de " + rotuloMes(mesDe(pg.mes_referencia)),
+          valor: Number(pg.valor||0)
+        });
+      }
+    });
+    var totalPendente = pendencias.reduce(function(soma,pd){ return soma + Number(pd.valor||0); }, 0);
+    return {
+      sextasConfirmadas: confirmadas,
+      esperasPassadas: esperas,
+      pagamentosMarcados: pagos,
+      totalPago: totalPago,
+      pendencias: pendencias,
+      totalPendente: totalPendente,
+      ultimaPresenca: confirmadas[0] || null
+    };
+  }
+  function buscarHistoricoMembro(){
+    if(!perfil || perfil.status !== "aprovado"){ historicoMembro = null; return Promise.resolve(); }
+    carregandoHistorico = true; historicoErro = null; renderHistoricoMembro();
+    return Promise.all([
+      sb.from("jogos").select("*").lt("data", hojeSP()).neq("status","cancelado").order("data",{ascending:false}),
+      sb.from("presencas").select("*").eq("perfil_id", perfil.id),
+      sb.from("pagamentos").select("*").eq("perfil_id", perfil.id)
+    ]).then(function(rs){
+      var erro = rs[0].error || rs[1].error || rs[2].error;
+      if(erro) throw erro;
+      historicoMembro = calcularHistorico(perfil, rs[0].data||[], rs[1].data||[], rs[2].data||[]);
+    }).catch(function(error){
+      historicoErro = error;
+    }).then(function(){
+      carregandoHistorico = false;
+      renderHistoricoMembro();
+    });
+  }
+  function renderHistoricoMembro(){
+    var el = $("historico-membro"); if(!el || !perfil) return;
+    var btn = $("btn-atualizar-historico");
+    if(btn){
+      btn.disabled = carregandoHistorico;
+      btn.textContent = carregandoHistorico ? "Atualizando histórico…" : "🔄 Atualizar meu histórico";
+    }
+    if(carregandoHistorico && !historicoMembro){
+      el.innerHTML = '<div class="empty">Carregando teu histórico do banco do clube…</div>';
+      return;
+    }
+    if(historicoErro){
+      el.innerHTML = '<div class="feedback show warn">⚠️ Não consegui carregar teu histórico agora: '
+        + esc(traduzirErro(historicoErro))
+        + ' Confere a internet e toca em <strong>Atualizar meu histórico</strong> pra tentar de novo.</div>';
+      return;
+    }
+    if(!historicoMembro){
+      el.innerHTML = '<div class="empty">Teu histórico aparece aqui assim que o site terminar de carregar.</div>';
+      return;
+    }
+    var h = historicoMembro;
+    var html = '<div class="summary-row"><span class="k">Jogador</span><span class="v">' + htmlAvatar(perfil) + ' ' + esc(perfil.nome) + '</span></div>'
+      +
+      '<div class="summary-row"><span class="k">Sextas jogadas</span><span class="v">' + h.sextasConfirmadas.length +
+        ' <small>(presença confirmada em jogo passado)</small></span></div>'
+      + '<div class="summary-row"><span class="k">Faltas</span><span class="v">Sem registro de falta no banco</span></div>'
+      + '<div class="summary-row"><span class="k">Pagamentos marcados</span><span class="v">💰 ' + h.pagamentosMarcados.length +
+        ' · ' + reais(h.totalPago) + ' no total</span></div>'
+      + '<div class="summary-row"><span class="k">Pendências</span><span class="v">' +
+        (h.pendencias.length ? '⚠️ ' + h.pendencias.length + ' · ' + reais(h.totalPendente) + ' a conferir' : '✅ Nenhuma pendência registrada') +
+        '</span></div>';
+    if(h.ultimaPresenca){
+      html += '<div class="summary-row"><span class="k">Última presença</span><span class="v">' + esc(fmtData(h.ultimaPresenca.data)) + '</span></div>';
+    }
+    if(h.esperasPassadas){
+      html += '<p class="hint">⏳ Você também ficou na lista de espera em ' + h.esperasPassadas + ' jogo(s) passado(s) — espera não conta como sexta jogada nem gera cobrança aqui.</p>';
+    }
+    if(h.sextasConfirmadas.length){
+      html += '<h4 style="margin:16px 0 0">Sextas confirmadas</h4><ul class="historico-lista">'
+        + h.sextasConfirmadas.slice(0,10).map(function(j){
+            return '<li>✅ ' + esc(fmtData(j.data)) + ' · ' + esc(j.local||"Praça do CRAS") + '</li>';
+          }).join("")
+        + '</ul>'
+        + (h.sextasConfirmadas.length > 10 ? '<p class="hint">Mostrando as 10 mais recentes de ' + h.sextasConfirmadas.length + '.</p>' : '');
+    } else {
+      html += '<p class="hint">Ainda não há presença confirmada em jogo passado no teu nome. Quando jogar a primeira sexta, ela aparece aqui.</p>';
+    }
+    if(h.pagamentosMarcados.length){
+      html += '<h4 style="margin:16px 0 0">Pagamentos marcados</h4><ul class="historico-lista">'
+        + h.pagamentosMarcados.slice(0,10).map(function(pg){
+            var quando = pg.pago_em || pg.criado_em;
+            return '<li>💰 ' + reais(pg.valor) + (quando ? ' · marcado em ' + esc(fmtQuando(quando)) : '') + '</li>';
+          }).join("")
+        + '</ul>';
+    }
+    if(h.pendencias.length){
+      html += '<h4 style="margin:16px 0 0">Pendências a conferir</h4><ul class="historico-lista">'
+        + h.pendencias.map(function(pd){
+            return '<li>⚠️ ' + esc(pd.rotulo) + ' — ' + reais(pd.valor) + '</li>';
+          }).join("")
+        + '</ul><p class="hint">A pendência é estimada pela regra atual do teu cadastro (' + esc(rotuloTipo(perfil.tipo).toLowerCase()) +
+          '). Se você já pagou e o 💰 não foi marcado, avisa o ADM ⚜️ pra ele conferir e marcar.</p>';
+    }
+    el.innerHTML = html;
+  }
+  function renderFaixaListaAberta(){
+    var faixa = $("faixa-lista-aberta"); if(!faixa) return;
+    var aprovado = !!(perfil && perfil.status === "aprovado");
+    var estado = estadoLista();
+    faixa.hidden = !aprovado;
+    if(!aprovado){ faixa.innerHTML = ""; return; }
+    if(estado.aguardando){
+      faixa.className = "faixa-lista-aguardando";
+      faixa.innerHTML = esc(textoAguardandoLista(estado))
+        + '<button class="btn btn-primary btn-block" type="button" disabled>✅ Confirmar presença</button>'
+        + '<p class="hint" style="margin:10px 0 0">Botão desligado porque a lista ainda não foi liberada. Só o Master autoriza, a partir de segunda-feira.</p>';
+      return;
+    }
+    if(!estado.aberta){
+      faixa.className = "faixa-lista-aguardando";
+      faixa.innerHTML = '🔒 A lista de ' + esc(fmtData(jogo.data)) + ' foi liberada pelo Master, mas está fechada agora.'
+        + '<button class="btn btn-primary btn-block" type="button" disabled>✅ Confirmar presença</button>'
+        + '<p class="hint" style="margin:10px 0 0">Botão desligado porque a lista foi fechada depois da liberação.</p>';
+      return;
+    }
+    var conf = confirmados().length, vagas = jogo.vagas || 24;
+    if(estado.prazoEncerrado && !estado.prazoReaberto){
+      faixa.className = "faixa-lista-aguardando";
+      faixa.innerHTML = '🔒 As confirmações da sexta encerraram na ' + esc(estado.prazoTexto) +
+        '. A lista tem ' + conf + ' de ' + vagas + ' vagas confirmadas. Quem está na espera sobe sozinho se alguém cancelar.'
+        + '<button class="btn btn-primary btn-block" type="button" disabled>✅ Confirmar presença</button>'
+        + '<p class="hint" style="margin:10px 0 0">Botão desligado porque o prazo acabou (quinta-feira, 20h). Só ADM ou Master pode reabrir as confirmações.</p>'
+        + '<button class="btn btn-navy btn-block" type="button" data-go="lista">📋 Ver a lista</button>';
+      return;
+    }
+    faixa.className = "faixa-lista-aberta";
+    faixa.innerHTML = '🏐 A lista da sexta está liberada! ' + esc(fmtData(jogo.data)) + ', às ' + esc(fmtHora(jogo.hora)) +
+      ', na ' + esc(jogo.local || "Praça do CRAS") + ' — ' + conf + ' de ' + vagas + ' vagas confirmadas.' +
+      (estado.prazoReaberto && estado.prazoEncerrado
+        ? ' O prazo de quinta 20h já passou, mas a administração reabriu as confirmações.'
+        : ' Confirmação até ' + esc(estado.prazoTexto) + '.')
+      + '<button class="btn btn-primary btn-block" type="button" data-go="lista">📋 Ver a lista e confirmar presença</button>';
+  }
+
+  function renderFaixaPromovido(){
+    var faixa=$("faixa-promovido"); if(!faixa) return;
+    var minha=minhaPresenca();
+    var mostrar=!!(perfil && perfil.status==="aprovado" && jogo && minha && !minha.espera &&
+      minha.promovido_de_espera && !minha.promovido_visto_em &&
+      promovidoAvisoFechadoId!==minha.id);
+    faixa.hidden=!mostrar;
+    if(!mostrar){ faixa.innerHTML=""; return; }
+    faixa.innerHTML='🎉 <strong>Você subiu da lista de espera!</strong> Alguém cancelou e tua vaga na sexta, '+
+      esc(fmtData(jogo.data))+', está confirmada ✅. Te vejo na Praça do CRAS!'
+      +'<button class="btn btn-primary btn-block" type="button" data-acao="entendi-promovido">Entendi, tô confirmado ✅</button>';
+  }
+
+  /* ---------- Marcar na agenda (.ics + Google Agenda) ---------- */
+  function dadosEventoAgenda(){
+    var data = jogo ? jogo.data : proximaSextaISO();
+    var hora = jogo && jogo.hora ? String(jogo.hora).slice(0,5) : "19:00";
+    var local = jogo && jogo.local ? jogo.local : "Praça do CRAS";
+    var ini = parseData(data);
+    var partes = hora.split(":");
+    ini.setUTCHours(+partes[0] || 19, +partes[1] || 0, 0, 0);
+    var fim = new Date(ini.getTime() + 2*60*60*1000);
+    function carimbo(d){
+      function z(n){ return String(n).padStart(2,"0"); }
+      return d.getUTCFullYear() + z(d.getUTCMonth()+1) + z(d.getUTCDate()) + "T" +
+             z(d.getUTCHours()) + z(d.getUTCMinutes()) + "00";
+    }
+    return {
+      titulo: "🏐 JAV — Baba de sexta",
+      local: local,
+      descricao: "Baba do Jardim Acácia Vôlei (JAV), sexta às " + fmtHora(hora) + ", na " + local +
+        ". Confirma presença na lista do site antes de ir.",
+      inicio: carimbo(ini),
+      fim: carimbo(fim),
+      data: data,
+      hora: hora
+    };
+  }
+  function linkGoogleAgenda(){
+    var e = dadosEventoAgenda();
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE"
+      + "&text=" + encodeURIComponent(e.titulo)
+      + "&dates=" + e.inicio + "/" + e.fim
+      + "&ctz=" + encodeURIComponent("America/Sao_Paulo")
+      + "&details=" + encodeURIComponent(e.descricao)
+      + "&location=" + encodeURIComponent(e.local);
+  }
+  function baixarIcsAgenda(){
+    var e = dadosEventoAgenda();
+    function escaparIcs(t){
+      return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+    }
+    var agora = new Date();
+    function z(n){ return String(n).padStart(2,"0"); }
+    var carimboUtc = agora.getUTCFullYear() + z(agora.getUTCMonth()+1) + z(agora.getUTCDate()) + "T" +
+      z(agora.getUTCHours()) + z(agora.getUTCMinutes()) + z(agora.getUTCSeconds()) + "Z";
+    var ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//JAV Jardim Acacia Volei//Site//PT-BR",
+      "BEGIN:VEVENT",
+      "UID:jav-" + e.data + "-" + e.hora.replace(":","") + "@jav-volei",
+      "DTSTAMP:" + carimboUtc,
+      "DTSTART;TZID=America/Sao_Paulo:" + e.inicio,
+      "DTEND;TZID=America/Sao_Paulo:" + e.fim,
+      "SUMMARY:" + escaparIcs(e.titulo),
+      "LOCATION:" + escaparIcs(e.local),
+      "DESCRIPTION:" + escaparIcs(e.descricao),
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].join("\r\n");
+    var blob = new Blob([ics], {type:"text/calendar;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "jav-baba-sexta-" + e.data + ".ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function htmlBotoesAgenda(){
+    return '<div class="btn-row agenda-botoes">'
+      + '<button class="btn btn-primary" type="button" data-acao="marcar-agenda">📅 Marcar na agenda</button>'
+      + '<a class="btn btn-navy" href="' + esc(linkGoogleAgenda()) + '" target="_blank" rel="noopener">📅 Abrir no Google Agenda</a>'
+      + '</div>'
+      + '<p class="hint">Marca a sexta ' + esc(fmtHora(jogo ? jogo.hora : "19:00")) + ' na ' + esc(jogo ? jogo.local : "Praça do CRAS") +
+        ' na agenda do celular (evento de 2 horas, ajustável lá).</p>';
   }
   function renderPainelMembro(){
     var papel = perfil.papel === "master" ? "Master ⚜️" : (perfil.papel === "adm" ? "ADM ⚜️" : "Membro");
     var proximoJogo = fmtData(jogo ? jogo.data : proximaSextaISO()) + " · " +
       fmtHora(jogo ? jogo.hora : "19:00") + " · " + (jogo ? jogo.local : "Praça do CRAS") +
-      (jogo ? (jogo.status === "aberto" ? " · lista aberta" : " · lista fechada") : " · lista em breve");
+      " · " + estadoLista().rotulo.toLowerCase();
     $("painel-membro-resumo").innerHTML =
-      '<div class="summary-row"><span class="k">Nome</span><span class="v">' + esc(perfil.nome) +
+      '<div class="summary-row"><span class="k">Nome</span><span class="v">' + htmlAvatar(perfil) + ' ' + esc(perfil.nome) +
         '<br><small>' + esc(rotuloNivel(perfil.nivel)) + ' · ' + esc(rotuloPosicao(perfil.posicao)) + ' · ' + esc(rotuloTipo(perfil.tipo)) + '</small></span></div>'
       + '<div class="summary-row"><span class="k">Status</span><span class="v"><span class="pill">Aprovado</span> ' + esc(papel) + '</span></div>'
       + '<div class="summary-row"><span class="k">Próximo jogo</span><span class="v">' + esc(proximoJogo) + '</span></div>'
@@ -807,9 +1461,10 @@
     $("inicio-sub").textContent = "Você entrou no site do JAV como " + rotuloTipo(perfil.tipo).toLowerCase() + ". Bora garantir teu nome na lista da sexta?";
     var conf = confirmados().length, vagas = jogo ? jogo.vagas : 24;
     var pct = Math.min(100, Math.round(conf/vagas*100));
+    var estado = estadoLista();
     $("inicio-jogo").innerHTML =
-      '<div class="head-row"><h3 style="margin:0">Próximo jogo</h3><span class="pill '+(jogo && jogo.status==="aberto" ? "" : "amber")+'">'
-      + (jogo ? (jogo.status==="aberto" ? "Lista aberta" : "Lista fechada") : "Lista em breve") + '</span></div>'
+      '<div class="head-row"><h3 style="margin:0">Próximo jogo</h3><span class="pill '+(estado.aberta ? "" : "amber")+'">'
+      + esc(estado.rotulo) + '</span></div>'
       + '<p class="lead" style="margin-top:8px"><strong>'+esc(fmtData(jogo ? jogo.data : proximaSextaISO()))+'</strong> · '+esc(fmtHora(jogo ? jogo.hora : "19:00"))+' · '+esc(jogo ? jogo.local : "Praça do CRAS")+' · baba intermediário</p>'
       + '<div class="facts">'
       +   '<div class="fact"><div class="k">Dia</div><div class="v">'+esc(fmtDataCurta(jogo ? jogo.data : proximaSextaISO()))+'</div></div>'
@@ -817,16 +1472,23 @@
       +   '<div class="fact"><div class="k">Local</div><div class="v">'+esc(jogo ? jogo.local : "Praça do CRAS")+'</div></div>'
       +   '<div class="fact"><div class="k">Teu valor</div><div class="v">'+reais(valorDe(perfil))+' <small>'+(perfil.tipo==="mensalista"?"no mês":"na sexta")+'</small></div></div>'
       + '</div>'
-      + (jogo ? '<div class="spots"><div class="spots-row"><span class="big">'+conf+' de '+vagas+' vagas</span><span>'+(conf>=vagas ? "lista cheia · espera aberta" : (vagas-conf)+" vaga(s) sobrando")+'</span></div>'
+      + (jogo && !estado.aguardando ? '<div class="spots"><div class="spots-row"><span class="big">'+conf+' de '+vagas+' vagas</span><span>'+(conf>=vagas ? "lista cheia · espera aberta" : (vagas-conf)+" vaga(s) sobrando")+'</span></div>'
         + '<div class="bar" role="progressbar" aria-valuenow="'+conf+'" aria-valuemin="0" aria-valuemax="'+vagas+'" aria-label="Vagas preenchidas"><div style="width:'+pct+'%"></div></div></div>' : '')
+      + htmlBotoesAgenda()
       + htmlAcaoPresenca();
-    $("hero-status").textContent = jogo ? (jogo.status==="aberto" ? "Lista aberta · "+fmtDataCurta(jogo.data) : "Lista fechada") : "Sexta · 19h";
+    $("hero-status").textContent = estado.aberta ? "Lista liberada · "+fmtDataCurta(estado.dataJogo) : estado.rotulo;
     var tem = avisos.length>0;
     $("inicio-avisos-card").hidden = !tem;
     if(tem) renderAvisos("inicio-avisos", 3);
+    renderFaixaListaAberta();
+    renderFaixaPromovido();
+    renderAniversariantesMes();
+    var linkAgendaPainel = $("link-google-agenda-painel");
+    if(linkAgendaPainel) linkAgendaPainel.href = linkGoogleAgenda();
     $("inicio-pagamento").innerHTML = htmlPagamento();
     $("meu-pagamento").innerHTML = htmlPagamento();
     renderPainelMembro();
+    renderHistoricoMembro();
   }
   function linhaJogador(p, i, pagos){
     var pf = perfisPorId[p.perfil_id] || {};
@@ -836,12 +1498,13 @@
     if(pagos[p.perfil_id]) syms += "💰";
     var admBtns = "";
     if(ehAdm()){
-      if(p.espera && confirmados().length < (jogo?jogo.vagas:24))
+      if(p.espera && estadoLista().aberta && confirmados().length < (jogo?jogo.vagas:24))
         admBtns += '<button class="btn btn-primary btn-sm" type="button" data-acao="promover" data-id="'+esc(p.id)+'">Subir pra lista</button>';
       admBtns += '<button class="btn btn-ghost btn-sm" type="button" data-acao="remover-presenca" data-id="'+esc(p.id)+'">Tirar</button>';
     }
     return '<li class="'+(perfil && p.perfil_id===perfil.id ? "eu" : "")+'">'
       + '<span class="pos-num">'+(i+1)+'</span>'
+      + htmlAvatar(pf)
       + '<span class="who"><span class="nome">'+esc(pf.nome || "Jogador")+(perfil && p.perfil_id===perfil.id ? " (você)" : "")+'</span>'
       + '<span class="det" style="display:block">'+esc(rotuloNivel(pf.nivel))+' · '+esc(rotuloPosicao(pf.posicao))+' · '+esc(rotuloTipo(pf.tipo))+'</span></span>'
       + (syms ? '<span class="syms">'+syms+'</span>' : '')
@@ -853,18 +1516,19 @@
     var busca = ($("lista-busca").value||"").trim().toLowerCase();
     function filtra(lista){ return busca ? lista.filter(function(p){ return nomeDe(p.perfil_id).toLowerCase().indexOf(busca)>-1; }) : lista; }
     var conf = confirmados(), esp = espera();
-    $("lista-pill").textContent = jogo ? conf.length+"/"+jogo.vagas+" confirmados" : "Sem jogo aberto";
+    var estado = estadoLista();
+    $("lista-pill").textContent = estado.aguardando ? "Aguardando o Master" : (jogo ? conf.length+"/"+jogo.vagas+" confirmados" : "Sem jogo");
     $("lista-sub").textContent = jogo
-      ? fmtData(jogo.data)+" · "+fmtHora(jogo.hora)+" · "+jogo.local+" · baba intermediário"+(jogo.status!=="aberto" ? " · lista fechada 🔒" : "")
-      : "A lista da próxima sexta ("+fmtData(proximaSextaISO())+") ainda não foi aberta pelo ADM ⚜️.";
+      ? fmtData(jogo.data)+" · "+fmtHora(jogo.hora)+" · "+jogo.local+" · baba intermediário · "+estado.rotulo.toLowerCase()
+      : textoAguardandoLista(estado);
     $("lista-acao").innerHTML = htmlAcaoPresenca();
     $("confirmados-count").textContent = conf.length + (jogo ? " de "+jogo.vagas : "");
     $("espera-count").textContent = esp.length ? esp.length+" aguardando" : "";
     $("lista-confirmados").innerHTML = !jogo
-      ? '<div class="empty">Nenhum jogo criado ainda. '+(ehAdm() ? 'Cria o jogo da próxima sexta no botão acima ou na aba ADM ⚜️.' : 'Quando o ADM ⚜️ abrir a lista, os confirmados aparecem aqui.')+'</div>'
+      ? '<div class="empty">Nenhum jogo criado ainda. '+(ehAdm() ? 'Cria o jogo da próxima sexta no botão acima ou na aba ADM ⚜️.' : 'Quando o Master liberar a lista na segunda-feira, os confirmados aparecem aqui.')+'</div>'
       : (filtra(conf).length
           ? '<ol class="roster">'+filtra(conf).map(function(p){ return linhaJogador(p, conf.indexOf(p), pagos); }).join("")+'</ol>'
-          : '<div class="empty">'+(busca ? 'Ninguém com esse nome nos confirmados.' : 'Ninguém confirmou ainda. Seja o primeiro a colocar o nome! 🏐')+'</div>');
+          : '<div class="empty">'+(busca ? 'Ninguém com esse nome nos confirmados.' : 'Ninguém confirmou ainda. Depois que o Master liberar, seja o primeiro a colocar o nome! 🏐')+'</div>');
     $("lista-espera").innerHTML = filtra(esp).length
       ? '<ol class="roster">'+filtra(esp).map(function(p){ return linhaJogador(p, esp.indexOf(p), pagos); }).join("")+'</ol>'
         + (jogo && conf.length < jogo.vagas ? '<p class="hint">Abriu vaga na lista — o ADM ⚜️ sobe o primeiro da espera.</p>' : '')
@@ -880,8 +1544,18 @@
       + '<div class="summary-row"><span class="k">E-mail do login</span><span>'+esc(usuario.email||"")+'</span></div>'
       + '<div class="summary-row"><span class="k">Nível · Posição</span><span>'+esc(rotuloNivel(perfil.nivel))+' · '+esc(rotuloPosicao(perfil.posicao))+'</span></div>'
       + '<div class="summary-row"><span class="k">Tipo</span><span>'+esc(rotuloTipo(perfil.tipo))+' ('+reais(valorDe(perfil))+(perfil.tipo==="mensalista"?" / mês":" / sexta")+')</span></div>'
+      + '<div class="summary-row"><span class="k">Data de nascimento</span><span>'+
+        (meuContato && meuContato.data_nascimento ? esc(fmtDataNascimento(meuContato.data_nascimento)) :
+          (meuContatoErro ? 'Não consegui conferir agora' : 'Ainda não cadastrada'))+
+        '<br><small>Só você e a administração veem a data completa.</small></span></div>'
       + '<div class="summary-row"><span class="k">Status</span><span class="pill">Aprovado</span></div>';
+    var previewFoto=$("foto-perfil-preview");
+    if(previewFoto) previewFoto.outerHTML=htmlAvatar(perfil,true).replace('class="avatar avatar-grande"','class="avatar avatar-grande" id="foto-perfil-preview"');
+    var btnRemoverFoto=$("btn-remover-foto");
+    if(btnRemoverFoto) btnRemoverFoto.disabled=!perfil.foto_path;
     $("perfil-nome").value = perfil.nome||"";
+    $("perfil-nascimento").value = meuContato && meuContato.data_nascimento ? fmtDataNascimento(meuContato.data_nascimento) : "";
+    validarCampoNascimento($("perfil-nascimento"), false);
     $("perfil-nivel").value = perfil.nivel||"intermediario";
     $("perfil-posicao").value = perfil.posicao||"ainda nao sei";
   }
@@ -889,25 +1563,89 @@
     var adm = ehAdm();
     $("btn-sortear").hidden = !adm;
     $("btn-copiar-times").hidden = !adm;
+    $("btn-salvar-sorteio").hidden = !adm;
     $("formato-label").hidden = !adm;
     $("formato-seg").hidden = !adm;
-    if(!adm) feedback("times-feedback","🎲 O sorteio dos times é feito só pelo ADM ⚜️ na quadra. Aqui você confere quem confirmou na lista.");
+    if(!adm) feedback("times-feedback","🎲 O sorteio dos times é feito só pelo ADM ⚜️ na quadra. Aqui você confere os times salvos das sextas anteriores, logo abaixo.");
   }
   function renderTudo(){ renderInicio(); renderLista(); renderTimes(); renderClube(); if(ehAdm()) renderAdm(); }
   function buscarLinkGrupo(){
-    if(!perfil || perfil.status!=="aprovado"){ linkGrupo = null; chavePix = null; return Promise.resolve(); }
-    return sb.from("configuracoes").select("chave,valor").in("chave",["link_grupo_whatsapp","chave_pix"])
+    if(!perfil || perfil.status!=="aprovado"){
+      linkGrupo = null; chavePix = null; listaLiberacao = null; listaLiberacaoErro = null;
+      return Promise.resolve();
+    }
+    return sb.from("configuracoes").select("chave,valor")
+      .in("chave",["link_grupo_whatsapp","chave_pix","lista_liberacao"])
       .then(function(r){
+        if(r.error) throw r.error;
         var mapa = {};
-        ((!r.error && r.data) || []).forEach(function(row){ mapa[row.chave] = row.valor; });
+        (r.data || []).forEach(function(row){ mapa[row.chave] = row.valor; });
         linkGrupo = mapa["link_grupo_whatsapp"] || null;
         chavePix = mapa["chave_pix"] || null;
+        listaLiberacao = null; listaLiberacaoErro = null;
+        if(mapa["lista_liberacao"]){
+          try {
+            var cfg = JSON.parse(mapa["lista_liberacao"]);
+            if(!cfg || (cfg.estado!=="aguardando" && cfg.estado!=="liberada")) throw new Error("registro de liberação inválido");
+            listaLiberacao = cfg;
+          } catch(e) {
+            listaLiberacaoErro = e;
+          }
+        }
         var campo = $("link-grupo");
         if(campo && document.activeElement!==campo) campo.value = linkGrupo || "";
         var campoPix = $("chave-pix");
         if(campoPix && document.activeElement!==campoPix) campoPix.value = chavePix || "";
       })
-      .catch(function(){ linkGrupo = null; chavePix = null; });
+      .catch(function(e){
+        linkGrupo = null; chavePix = null; listaLiberacao = null; listaLiberacaoErro = e;
+      });
+  }
+  function buscarMeuContato(){
+    if(!usuario || !perfil){ meuContato=null; meuContatoErro=null; return Promise.resolve(); }
+    return sb.from("contatos").select("perfil_id,telefone,emergencia_nome,emergencia_telefone,data_nascimento")
+      .eq("perfil_id", usuario.id).maybeSingle()
+      .then(function(r){
+        if(r.error) throw r.error;
+        meuContato = r.data || null; meuContatoErro = null;
+      })
+      .catch(function(e){ meuContato = null; meuContatoErro = e; });
+  }
+  function buscarAniversariantesMes(){
+    if(!perfil || perfil.status!=="aprovado"){
+      aniversariantesMes=[]; aniversariantesErro=null; return Promise.resolve();
+    }
+    // Função segura no banco: devolve só nome, dia e mês. Nunca o ano.
+    return sb.rpc("aniversariantes_do_mes")
+      .then(function(r){
+        if(r.error) throw r.error;
+        aniversariantesMes = (r.data||[]).filter(function(a){
+          return a && a.nome && +a.dia>=1 && +a.dia<=31 && +a.mes>=1 && +a.mes<=12;
+        }).sort(function(a,b){ return (+a.dia)-(+b.dia) || String(a.nome).localeCompare(String(b.nome)); });
+        aniversariantesErro = null;
+      })
+      .catch(function(e){ aniversariantesMes=[]; aniversariantesErro=e; });
+  }
+  function renderAniversariantesMes(){
+    var faixa=$("faixa-aniversariantes"); if(!faixa) return;
+    var aprovado=!!(perfil && perfil.status==="aprovado");
+    faixa.hidden=!aprovado;
+    if(!aprovado){ faixa.innerHTML=""; return; }
+    var mes=MESES[mesAtualSP()-1], hoje=diaAtualSP();
+    if(aniversariantesErro){
+      faixa.innerHTML='<h3>🎂 Aniversariantes de '+esc(mes)+'</h3>'+
+        '<p class="hint" style="margin:0">A faixa ainda não foi ativada no banco. Quando a administração ativar, aqui aparece só nome e dia/mês — sem ano de nascimento.</p>';
+      return;
+    }
+    faixa.innerHTML='<h3>🎂 Aniversariantes de '+esc(mes)+'</h3>'+
+      (aniversariantesMes.length
+        ? '<ul class="aniversariantes-lista">'+aniversariantesMes.map(function(a){
+            var dia=+a.dia, mesA=+a.mes;
+            var marca=dia===hoje ? ' 🎉 <strong>é hoje!</strong>' : (dia<hoje ? ' <span class="muted">(já foi este mês)</span>' : '');
+            return '<li><strong>'+esc(a.nome)+'</strong> — '+String(dia).padStart(2,"0")+'/'+String(mesA).padStart(2,"0")+marca+'</li>';
+          }).join("")+'</ul>'
+        : '<p class="hint" style="margin:0">Nenhum aniversariante cadastrado neste mês ainda.</p>')+
+      '<p class="hint">🔒 Aqui aparece só dia e mês. A data completa só o próprio membro e a administração veem.</p>';
   }
   function buscarPedidoNivel(){
     if(!usuario || !perfil || perfil.status!=="aprovado"){ pedidoNivelPendente = null; return Promise.resolve(); }
@@ -921,7 +1659,7 @@
       .catch(function(){ pedidoNivelPendente = null; });
   }
   function recarregarApp(){
-    return buscarJogoEAvisos().then(buscarLista).then(buscarLinkGrupo).then(buscarPedidoNivel).then(function(){
+    return buscarJogoEAvisos().then(buscarLista).then(buscarLinkGrupo).then(buscarMeuContato).then(buscarAniversariantesMes).then(buscarPedidoNivel).then(buscarHistoricoMembro).then(buscarSorteios).then(function(){
       renderTudo();
       if(ehAdm()) return buscarAdm();
     }).catch(erroMsg);
@@ -949,7 +1687,93 @@
   }
   function detContato(id){
     var c = adm.contatos[id];
-    return c ? '<span class="det" style="display:block">📱 '+esc(c.telefone)+' · Emergência: '+esc(c.emergencia_nome)+' ('+esc(c.emergencia_telefone)+')</span>' : '';
+    return c ? '<span class="det" style="display:block">📱 '+esc(c.telefone)+' · Emergência: '+esc(c.emergencia_nome)+' ('+esc(c.emergencia_telefone)+')'+
+      (c.data_nascimento ? '<br>🎂 Nascimento: '+esc(fmtDataNascimento(c.data_nascimento))+' <small>(só administração)</small>' : '<br>🎂 Nascimento: ainda não cadastrado')+'</span>' : '';
+  }
+  function rotuloPapel(papel){
+    return papel==="master" ? "👑 Master" : (papel==="adm" ? "⚜️ ADM" : "Membro");
+  }
+  function botoesPapel(p, totalMasters){
+    var master = ehMaster();
+    var botoes = [];
+    function btn(novoPapel, texto){
+      var motivo = "";
+      if(!master) motivo = "só Master promove ou rebaixa";
+      else if(p.id===perfil.id && novoPapel!=="master") motivo = "você não pode rebaixar a si mesmo";
+      else if(p.papel==="master" && novoPapel!=="master" && totalMasters<=1) motivo = "é o único Master; promova outro antes de rebaixar";
+      botoes.push('<button class="btn '+(novoPapel==="membro" ? "btn-danger" : "btn-primary")+'" type="button" data-acao="alterar-papel" data-id="'+esc(p.id)+'" data-papel="'+novoPapel+'"'+
+        (motivo ? ' disabled' : '')+'>'+esc(texto)+'</button>'+
+        (motivo ? '<p class="hint">Botão desligado porque '+esc(motivo)+'.</p>' : ''));
+    }
+    if(p.papel==="membro"){
+      btn("adm","⚜️ Promover para ADM");
+      btn("master","👑 Promover para Master");
+    } else if(p.papel==="adm"){
+      btn("master","👑 Promover para Master");
+      btn("membro","⬇️ Rebaixar para membro");
+    } else if(p.papel==="master"){
+      btn("adm","⬇️ Rebaixar para ADM");
+      btn("membro","⬇️ Rebaixar para membro");
+    }
+    return '<div class="btn-row adm-papel-acoes">'+botoes.join("")+'</div>';
+  }
+  function renderAdministradores(){
+    var el=$("adm-administradores"); if(!el) return;
+    var admins=adm.membros.filter(function(p){ return p.papel==="adm" || p.papel==="master"; })
+      .sort(function(a,b){
+        var peso={master:0,adm:1};
+        return peso[a.papel]-peso[b.papel] || String(a.nome).localeCompare(String(b.nome));
+      });
+    var totalMasters=admins.filter(function(p){ return p.papel==="master"; }).length;
+    var membros=adm.membros.filter(function(p){ return p.papel==="membro"; })
+      .sort(function(a,b){ return String(a.nome).localeCompare(String(b.nome)); });
+    function linha(p){
+      return '<div class="adm-row"><span class="who"><span class="nome">'+esc(p.nome)+(p.id===perfil.id?' (você)':'')+'</span>'+
+        '<span class="det" style="display:block">'+esc(rotuloPapel(p.papel))+' · '+esc(rotuloNivel(p.nivel))+' · '+esc(rotuloPosicao(p.posicao))+'</span></span></div>'+
+        botoesPapel(p,totalMasters);
+    }
+    el.innerHTML =
+      (ehMaster()
+        ? '<p class="hint">👑 Você é Master: pode promover e rebaixar. Não dá pra rebaixar a si mesmo nem deixar o clube sem Master.</p>'
+        : '<p class="hint">🔒 Você é ADM comum: vê quem administra, mas promoção e rebaixamento ficam desligados — só o Master faz isso.</p>')+
+      '<h3 style="margin-top:18px">👑 Masters ('+totalMasters+')</h3>'+
+      (admins.some(function(p){return p.papel==="master";})
+        ? admins.filter(function(p){return p.papel==="master";}).map(linha).join("")
+        : '<div class="empty">Nenhum Master aprovado encontrado. Isso precisa ser resolvido pelo dono do projeto no banco.</div>')+
+      '<h3 style="margin-top:18px">⚜️ ADMs ('+admins.filter(function(p){return p.papel==="adm";}).length+')</h3>'+
+      (admins.some(function(p){return p.papel==="adm";})
+        ? admins.filter(function(p){return p.papel==="adm";}).map(linha).join("")
+        : '<div class="empty">Nenhum ADM comum aprovado ainda.</div>')+
+      '<h3 style="margin-top:18px">Membros aprovados que podem ser promovidos ('+membros.length+')</h3>'+
+      (membros.length ? membros.map(linha).join("") : '<div class="empty">Nenhum membro comum aprovado pra promover.</div>');
+  }
+  function renderAniversariantesAdm(){
+    var el=$("adm-aniversariantes"); if(!el) return;
+    var mes=mesAtualSP(), hoje=diaAtualSP();
+    var lista=adm.membros.map(function(p){
+      var c=adm.contatos[p.id];
+      return {perfil:p, nascimento:c && c.data_nascimento ? String(c.data_nascimento).slice(0,10) : null};
+    }).filter(function(x){
+      return x.nascimento && +x.nascimento.slice(5,7)===mes;
+    }).sort(function(a,b){
+      return (+a.nascimento.slice(8,10))-(+b.nascimento.slice(8,10)) ||
+        String(a.perfil.nome).localeCompare(String(b.perfil.nome));
+    });
+    var semData=adm.membros.filter(function(p){
+      var c=adm.contatos[p.id]; return !c || !c.data_nascimento;
+    }).length;
+    el.innerHTML =
+      '<p class="hint">🎂 Aniversariantes de '+esc(MESES[mes-1])+', em ordem de dia. Data completa só aqui, pra administração.</p>'+
+      (lista.length
+        ? '<ul class="aniversariantes-lista">'+lista.map(function(x){
+            var dia=+x.nascimento.slice(8,10);
+            var marca=dia===hoje ? ' 🎉 <strong>é hoje!</strong>' :
+              (dia<hoje ? ' <span class="muted">(já foi este mês)</span>' : ' <span class="muted">(faltam '+(dia-hoje)+' dia(s))</span>');
+            return '<li><strong>'+esc(x.perfil.nome)+'</strong> — '+esc(fmtDataNascimento(x.nascimento))+
+              ' · faz '+idadeQueFaz(x.nascimento)+' anos'+marca+'</li>';
+          }).join("")+'</ul>'
+        : '<div class="empty">Nenhum aniversariante aprovado cadastrado em '+esc(MESES[mes-1])+'.</div>')+
+      (semData ? '<p class="hint">⚠️ '+semData+' membro(s) aprovado(s) ainda sem data de nascimento cadastrada — eles não entram nesta lista até preencherem no perfil.</p>' : '');
   }
   function renderAdm(){
     if(!ehAdm()) return;
@@ -957,20 +1781,52 @@
     var pagosConf = conf.filter(function(p){ return pagos[p.perfil_id]; });
     var caixa = pagosConf.reduce(function(s,p){ return s + Number(pagos[p.perfil_id].valor||0); },0);
     var esperado = conf.reduce(function(s,p){ return s + valorDe(perfisPorId[p.perfil_id]); },0);
-    $("adm-pill").textContent = jogo ? (jogo.status==="aberto" ? "Lista aberta" : "Lista fechada") : "Sem jogo";
+    var estado = estadoLista();
+    $("adm-pill").textContent = estado.rotulo;
     $("adm-stats").innerHTML =
       '<div class="fact"><div class="k">Confirmados</div><div class="v">'+conf.length+(jogo?' <small>de '+jogo.vagas+'</small>':'')+'</div></div>'
       + '<div class="fact"><div class="k">Na espera</div><div class="v">'+esp.length+'</div></div>'
       + '<div class="fact"><div class="k">Pagos 💰</div><div class="v">'+pagosConf.length+' <small>de '+conf.length+'</small></div></div>'
       + '<div class="fact"><div class="k">Caixa</div><div class="v">'+reais(caixa)+' <small>de '+reais(esperado)+'</small></div></div>';
     var prox = proximaSextaISO();
-    $("adm-jogo-acoes").innerHTML = '<div class="btn-row">'
-      + (!jogo || jogo.data!==prox ? '<button class="btn btn-primary" type="button" data-acao="criar-jogo">⚜️ Criar jogo de '+esc(fmtDataCurta(prox))+' (sexta 19h · 24 vagas)</button>' : '')
-      + (jogo && jogo.status==="aberto" ? '<button class="btn btn-navy" type="button" data-acao="fechar-lista">🔒 Fechar a lista</button>' : '')
-      + (jogo && jogo.status==="fechado" ? '<button class="btn btn-primary" type="button" data-acao="reabrir-lista">🔓 Reabrir a lista</button>' : '')
+    var motivos = motivoNaoAutorizar(estado);
+    var podeAutorizar = !!(jogo && estado.aguardando && ehMaster() && estado.chegouSegunda);
+    var textoAutorizar = estado.aberta
+      ? "✅ Lista já liberada pelo Master"
+      : (estado.codigo === "liberada-fechada"
+          ? "✅ Lista já autorizada pelo Master"
+          : (!ehMaster()
+              ? "👑 Autorizar e liberar a lista (só Master)"
+              : (!estado.chegouSegunda
+                  ? "⏳ Liberação só a partir de segunda-feira"
+                  : "👑 Autorizar e liberar a lista")));
+    var detalheEstado = estado.aberta
+      ? "✅ Lista liberada para os membros confirmarem presença."
+      : (estado.codigo === "liberada-fechada"
+          ? "✅ O Master já autorizou esta lista, mas ela foi fechada depois. Reabrir não precisa de nova autorização."
+          : textoAguardandoLista(estado));
+    if(estado.cfg && estado.cfg.estado === "liberada" && estado.cfg.autorizado_em){
+      detalheEstado += " Autorização registrada em " + fmtQuando(estado.cfg.autorizado_em) + ".";
+    }
+    $("adm-jogo-acoes").innerHTML =
+      '<h3 style="margin-top:18px">👑 Liberação da lista (semiautomática)</h3>'
+      + '<p class="hint"><strong>Estado:</strong> ' + esc(estado.rotulo) + '. ' + esc(detalheEstado) + '</p>'
+      + '<div class="btn-row"><button class="btn btn-primary btn-block" type="button" data-acao="autorizar-lista"'
+      + (podeAutorizar ? '' : ' disabled') + '>' + esc(textoAutorizar) + '</button></div>'
+      + (motivos.length
+          ? '<p class="hint">Botão desligado porque ' + esc(motivos.join("; ")) + '.</p>'
+          : '<p class="hint">Segunda-feira chegou: o Master pode autorizar agora e a lista abre pros membros.</p>')
+      + '<div class="btn-row">'
+      + (!jogo || jogo.data!==prox ? '<button class="btn btn-primary" type="button" data-acao="criar-jogo">⚜️ Criar jogo de '+esc(fmtDataCurta(prox))+' aguardando liberação</button>' : '')
+      + (estado.aberta ? '<button class="btn btn-navy" type="button" data-acao="fechar-lista">🔒 Fechar a lista</button>' : '')
+      + (estado.codigo === "liberada-fechada" ? '<button class="btn btn-primary" type="button" data-acao="reabrir-lista">🔓 Reabrir lista já autorizada</button>' : '')
+      + (estado.aberta && estado.prazoEncerrado && !estado.prazoReaberto ? '<button class="btn btn-primary" type="button" data-acao="reabrir-prazo">🔓 Reabrir confirmações após quinta 20h (ADM/Master)</button>' : '')
+      + (estado.aberta && estado.prazoReaberto ? '<button class="btn btn-navy" type="button" data-acao="travar-prazo">🔒 Voltar a travar pelo horário (quinta 20h)</button>' : '')
       + '<button class="btn btn-ghost" type="button" data-acao="atualizar-adm">🔄 Atualizar painel</button></div>'
-      + (jogo ? '<p class="hint">Jogo atual: '+esc(fmtData(jogo.data))+' · '+esc(fmtHora(jogo.hora))+' · '+esc(jogo.local)+' · '+esc(jogo.vagas)+' vagas.</p>'
-              : '<p class="hint">Nenhum jogo criado ainda — cria o da próxima sexta pra lista abrir pra galera.</p>');
+      + (jogo ? '<p class="hint">Jogo atual: '+esc(fmtData(jogo.data))+' · '+esc(fmtHora(jogo.hora))+' · '+esc(jogo.local)+' · '+esc(jogo.vagas)+' vagas · liberação a partir de '+esc(fmtData(estado.segunda))+' · confirmação até '+esc(estado.prazoTexto)+(estado.prazoReaberto?' · prazo reaberto pela administração':'')+'.</p>'
+              : '<p class="hint">Nenhum jogo criado ainda — cria o da próxima sexta; ele nasce aguardando autorização do Master na segunda-feira.</p>');
+    renderAdministradores();
+    renderAniversariantesAdm();
     $("pend-count").textContent = adm.pendentes.length ? adm.pendentes.length+" esperando" : "";
     $("adm-pendentes").innerHTML = adm.pendentes.length ? adm.pendentes.map(function(p){
       return '<div class="adm-row"><span class="who"><span class="nome">'+esc(p.nome)+'</span>'
@@ -993,7 +1849,7 @@
                         : (conf.length ? '<p class="muted">Todo mundo confirmado já pagou. 💰🎉</p>' : '<p class="muted">Ninguém confirmou ainda.</p>'))
       : '<p class="muted">Cria o jogo da sexta pra acompanhar o caixa.</p>';
     var todosLista = conf.concat(esp);
-    $("adm-pagamentos").innerHTML = !jogo ? '<div class="empty">Sem jogo aberto, sem pagamentos pra marcar.</div>'
+    $("adm-pagamentos").innerHTML = !jogo ? '<div class="empty">Sem jogo criado, sem pagamentos pra marcar.</div>'
       : (todosLista.length ? todosLista.map(function(p){
           var pf = perfisPorId[p.perfil_id]||{}, pg = pagos[p.perfil_id];
           return '<div class="adm-row"><span class="who"><span class="nome">'+esc(pf.nome||"Jogador")+(pg?" 💰":"")+'</span>'
@@ -1049,6 +1905,15 @@
     var acao = btn.getAttribute("data-acao"), id = btn.getAttribute("data-id");
     limparMsg();
     if(acao==="confirmar"){
+      var estadoConfirmar = estadoLista();
+      if(!estadoConfirmar.aberta){
+        mostrarMsg("aviso", textoAguardandoLista(estadoConfirmar) + " Confirmar presença fica desligado até a lista ser liberada pelo Master.");
+        return;
+      }
+      if(estadoConfirmar.prazoEncerrado && !estadoConfirmar.prazoReaberto){
+        mostrarMsg("aviso","🔒 As confirmações encerraram na " + estadoConfirmar.prazoTexto + ". Confirmar presença fica desligado — só ADM ou Master pode reabrir depois do prazo.");
+        return;
+      }
       comBotao(btn,"Confirmando…",function(){
         return sb.from("presencas").insert({jogo_id:jogo.id, perfil_id:perfil.id}).then(function(r){
           if(r.error) throw r.error;
@@ -1064,9 +1929,38 @@
       comBotao(btn,"Tirando…",function(){
         return sb.from("presencas").delete().eq("jogo_id",jogo.id).eq("perfil_id",perfil.id).then(function(r){
           if(r.error) throw r.error;
-          return buscarLista().then(function(){ renderTudo(); toast("Nome tirado da lista. Quando der, volta! 🏐"); });
+          return subirPrimeiroEsperaSeVaga().then(function(nomeSubiu){
+            renderTudo();
+            toast(nomeSubiu
+              ? "Nome tirado da lista. "+nomeSubiu+" subiu da espera pra tua vaga ✅"
+              : "Nome tirado da lista. Quando der, volta! 🏐");
+          });
         });
       });
+    }
+    else if(acao==="entendi-promovido"){
+      var minhaPromovido=minhaPresenca();
+      if(!minhaPromovido){ renderFaixaPromovido(); return; }
+      promovidoAvisoFechadoId=minhaPromovido.id;
+      comBotao(btn,"Fechando aviso…",function(){
+        return sb.rpc("marcar_promovido_visto")
+          .then(function(r){
+            if(r.error) throw r.error;
+            return buscarLista().then(function(){ renderTudo(); toast("Vaga confirmada ✅ Te vejo sexta!"); });
+          })
+          .catch(function(){
+            renderFaixaPromovido();
+            toast("Vaga confirmada ✅ Te vejo sexta!");
+          });
+      });
+    }
+    else if(acao==="marcar-agenda"){
+      try {
+        baixarIcsAgenda();
+        toast("📅 Arquivo da agenda gerado! Abre ele pra confirmar o evento da sexta no teu celular.");
+      } catch(e) {
+        mostrarMsg("erro", "Não consegui gerar o arquivo da agenda neste celular. Usa o botão Abrir no Google Agenda, que já vai com título, data, horário e local preenchidos.", e && e.message);
+      }
     }
     else if(acao==="pagar-pix"){
       if(!chavePix){ toast("🔒 A chave Pix ainda não foi cadastrada — pede pro ADM ⚜️ salvar no painel."); return; }
@@ -1078,15 +1972,179 @@
       }
     }
     else if(acao==="criar-jogo"){
+      if(!ehAdm()){ mostrarMsg("erro","🔒 Só ADM ou Master cria o jogo da sexta."); return; }
       comBotao(btn,"Criando jogo…",function(){
-        return sb.from("jogos").insert({data:proximaSextaISO(), hora:"19:00", local:"Praça do CRAS", vagas:24, status:"aberto", criado_por:perfil.id})
-          .then(function(r){ if(r.error) throw r.error; return recarregarApp().then(function(){ toast("Jogo criado e lista aberta! 🏐"); }); });
+        var dataJogo = proximaSextaISO();
+        return sb.from("jogos").insert({
+            data:dataJogo, hora:"19:00", local:"Praça do CRAS", vagas:24,
+            status:"fechado", criado_por:perfil.id
+          }).select().single()
+          .then(function(r){
+            if(r.error) throw r.error;
+            var novoJogo = r.data;
+            var registro = {
+              versao:1, jogo_id:novoJogo.id, data:novoJogo.data,
+              estado:"aguardando", criado_por:perfil.id,
+              criado_em:new Date().toISOString()
+            };
+            return sb.from("configuracoes").upsert({
+              chave:"lista_liberacao", valor:JSON.stringify(registro),
+              atualizado_em:new Date().toISOString()
+            },{onConflict:"chave"}).then(function(q){
+              return recarregarApp().then(function(){
+                if(q.error){
+                  mostrarMsg("aviso",
+                    "Jogo criado aguardando liberação, mas não consegui gravar o registro de aguardando no banco. A lista continua fechada e o Master ainda precisa autorizar na segunda-feira.",
+                    q.error.message);
+                } else {
+                  toast("Jogo criado! ⏳ Lista aguardando autorização do Master na segunda-feira.");
+                }
+              });
+            });
+          });
+      });
+    }
+    else if(acao==="autorizar-lista"){
+      var estadoAutorizar = estadoLista();
+      if(!ehMaster()){
+        mostrarMsg("erro","🔒 Só Master autoriza a liberação da lista. ADM comum não autoriza — o botão fica desligado pra você.");
+        return;
+      }
+      if(!jogo){
+        mostrarMsg("aviso","Ainda não existe jogo criado. Cria o jogo da sexta primeiro; ele nasce aguardando liberação.");
+        return;
+      }
+      if(!estadoAutorizar.chegouSegunda){
+        mostrarMsg("aviso","⏳ Ainda não é segunda-feira. A lista fica aguardando e só pode ser liberada a partir de " + fmtData(estadoAutorizar.segunda) + ", com autorização do Master.");
+        return;
+      }
+      if(!estadoAutorizar.aguardando){
+        mostrarMsg("aviso", estadoAutorizar.aberta
+          ? "✅ A lista já está liberada."
+          : "✅ O Master já autorizou esta lista. Se ela foi fechada depois, usa Reabrir lista já autorizada.");
+        return;
+      }
+      comBotao(btn,"Autorizando e liberando…",function(){
+        var registro = {
+          versao:1, jogo_id:jogo.id, data:jogo.data, estado:"liberada",
+          autorizado_por:perfil.id, autorizado_em:new Date().toISOString()
+        };
+        return sb.from("configuracoes").upsert({
+            chave:"lista_liberacao", valor:JSON.stringify(registro),
+            atualizado_em:new Date().toISOString()
+          },{onConflict:"chave"})
+          .then(function(r){
+            if(r.error) throw r.error;
+            return sb.from("jogos").update({status:"aberto"}).eq("id",jogo.id).select().single();
+          })
+          .then(function(r){
+            if(r.error) throw new Error("A autorização do Master foi registrada, mas não consegui abrir a lista no jogo ("+(r.error.message||r.error)+"). Toca em Atualizar painel e tenta liberar de novo.");
+            return recarregarApp().then(function(){ toast("👑 Lista autorizada pelo Master e liberada! 🏐"); });
+          })
+          .catch(function(e){
+            return recarregarApp().then(function(){ throw e; });
+          });
+      });
+    }
+    else if(acao==="reabrir-prazo" || acao==="travar-prazo"){
+      var estadoPrazo=estadoLista();
+      if(!ehAdm()){
+        mostrarMsg("erro","🔒 Só ADM ou Master reabre as confirmações depois de quinta 20h.");
+        return;
+      }
+      if(!jogo || !estadoPrazo.aberta){
+        mostrarMsg("aviso","A lista não está liberada/aberta agora, então não tem prazo pra reabrir. Primeiro o Master libera a lista.");
+        return;
+      }
+      if(acao==="reabrir-prazo" && (!estadoPrazo.prazoEncerrado || estadoPrazo.prazoReaberto)){
+        mostrarMsg("aviso", estadoPrazo.prazoReaberto
+          ? "As confirmações já estão reabertas pela administração."
+          : "O prazo ainda não acabou: confirmação até " + estadoPrazo.prazoTexto + ".");
+        return;
+      }
+      if(acao==="travar-prazo" && !estadoPrazo.prazoReaberto){
+        mostrarMsg("aviso","O prazo já está travando pelo horário normal: quinta-feira, 20h.");
+        return;
+      }
+      comBotao(btn, acao==="reabrir-prazo" ? "Reabrindo confirmações…" : "Travando pelo horário…",function(){
+        var cfgAtual=estadoPrazo.cfg || {
+          versao:1, jogo_id:jogo.id, data:jogo.data, estado:"liberada"
+        };
+        var registro={};
+        Object.keys(cfgAtual).forEach(function(k){ registro[k]=cfgAtual[k]; });
+        registro.versao=1; registro.jogo_id=jogo.id; registro.data=jogo.data; registro.estado="liberada";
+        if(acao==="reabrir-prazo"){
+          registro.prazo_reaberto=true;
+          registro.prazo_reaberto_por=perfil.id;
+          registro.prazo_reaberto_em=new Date().toISOString();
+        } else {
+          registro.prazo_reaberto=false;
+          registro.prazo_reaberto_por=null;
+          registro.prazo_reaberto_em=null;
+        }
+        return sb.from("configuracoes").upsert({
+            chave:"lista_liberacao", valor:JSON.stringify(registro),
+            atualizado_em:new Date().toISOString()
+          },{onConflict:"chave"})
+          .then(function(r){
+            if(r.error) throw r.error;
+            return recarregarApp().then(function(){
+              toast(acao==="reabrir-prazo"
+                ? "🔓 Confirmações reabertas pela administração, mesmo depois de quinta 20h."
+                : "🔒 Confirmações voltaram a travar na quinta-feira, 20h.");
+            });
+          });
       });
     }
     else if(acao==="fechar-lista" || acao==="reabrir-lista"){
+      var estadoAtual = estadoLista();
+      if(!ehAdm()){ mostrarMsg("erro","🔒 Só ADM ou Master mexe no fechamento da lista."); return; }
+      if(acao==="fechar-lista" && !estadoAtual.aberta){
+        mostrarMsg("aviso","A lista não está liberada/aberta agora, então não tem o que fechar.");
+        return;
+      }
+      if(acao==="reabrir-lista" && estadoAtual.codigo!=="liberada-fechada"){
+        mostrarMsg("erro","🔒 Reabrir só vale pra lista que o Master já autorizou. Se ainda está aguardando, só o Master libera, a partir de segunda-feira.");
+        return;
+      }
       comBotao(btn,"Salvando…",function(){
         return sb.from("jogos").update({status: acao==="fechar-lista" ? "fechado" : "aberto"}).eq("id",jogo.id)
           .then(function(r){ if(r.error) throw r.error; return recarregarApp().then(function(){ toast(acao==="fechar-lista" ? "Lista fechada 🔒" : "Lista reaberta 🔓"); }); });
+      });
+    }
+    else if(acao==="alterar-papel"){
+      var novoPapel = btn.getAttribute("data-papel");
+      var alvo = adm.membros.filter(function(p){ return p.id===id; })[0];
+      var totalMasters = adm.membros.filter(function(p){ return p.papel==="master"; }).length;
+      if(!ehMaster()){
+        mostrarMsg("erro","🔒 Só Master promove ou rebaixa administradores. ADM comum não faz isso — o botão fica desligado pra você.");
+        return;
+      }
+      if(!alvo || ["membro","adm","master"].indexOf(novoPapel)<0){
+        mostrarMsg("erro","Não achei esse membro aprovado ou o novo papel é inválido. Atualiza o painel e tenta de novo.");
+        return;
+      }
+      if(alvo.papel===novoPapel){ toast(alvo.nome+" já é "+rotuloPapel(novoPapel)+"."); return; }
+      if(alvo.id===perfil.id && novoPapel!=="master"){
+        mostrarMsg("erro","🔒 Você não pode rebaixar a si mesmo. Outro Master precisa fazer isso, se for o caso.");
+        return;
+      }
+      if(alvo.papel==="master" && novoPapel!=="master" && totalMasters<=1){
+        mostrarMsg("erro","🔒 Esse é o único Master aprovado. Promova outro Master antes de rebaixar este, pra não deixar o clube sem Master.");
+        return;
+      }
+      var acaoTexto = (novoPapel==="master" || (alvo.papel==="membro" && novoPapel==="adm")) ? "promover" : "rebaixar";
+      if(!window.confirm("Confirmar: "+acaoTexto+" "+alvo.nome+" de "+rotuloPapel(alvo.papel)+" para "+rotuloPapel(novoPapel)+"?")){
+        return;
+      }
+      comBotao(btn,"Salvando papel…",function(){
+        return sb.from("perfis").update({papel:novoPapel}).eq("id",alvo.id).select().single()
+          .then(function(r){
+            if(r.error) throw r.error;
+            return recarregarApp().then(function(){
+              toast(alvo.nome+" agora é "+rotuloPapel(novoPapel)+".");
+            });
+          });
       });
     }
     else if(acao==="aprovar" || acao==="recusar"){
@@ -1109,15 +2167,31 @@
       });
     }
     else if(acao==="promover"){
+      if(!estadoLista().aberta){
+        mostrarMsg("aviso","⏳ A lista ainda não foi liberada pelo Master, então ninguém sobe da espera agora.");
+        return;
+      }
       comBotao(btn,"Subindo…",function(){
-        return sb.from("presencas").update({espera:false}).eq("id",id)
-          .then(function(r){ if(r.error) throw r.error; return buscarLista().then(function(){ renderTudo(); toast("Jogador subiu pra lista ✅"); }); });
+        return sb.from("presencas").update({espera:false,promovido_de_espera:true,promovido_em:new Date().toISOString()}).eq("id",id)
+          .then(function(r){
+            if(r.error){
+              return sb.from("presencas").update({espera:false}).eq("id",id)
+                .then(function(q){ if(q.error) throw q.error; });
+            }
+          })
+          .then(function(){ return buscarLista().then(function(){ renderTudo(); toast("Jogador subiu pra lista ✅"); }); });
       });
     }
     else if(acao==="remover-presenca"){
       comBotao(btn,"Tirando…",function(){
         return sb.from("presencas").delete().eq("id",id)
-          .then(function(r){ if(r.error) throw r.error; return buscarLista().then(function(){ renderTudo(); toast("Nome tirado da lista."); }); });
+          .then(function(r){
+            if(r.error) throw r.error;
+            return subirPrimeiroEsperaSeVaga().then(function(nomeSubiu){
+              renderTudo();
+              toast(nomeSubiu ? "Nome tirado da lista. "+nomeSubiu+" subiu da espera ✅" : "Nome tirado da lista.");
+            });
+          });
       });
     }
     else if(acao==="trocar-tipo"){
@@ -1200,6 +2274,131 @@
     });
   });
   function pesoNivel(n){ return {iniciante:1,intermediario:2,avancado:3}[n]||2; }
+
+  /* Sorteios salvos ficam na tabela configuracoes (chave sorteio_times),
+     que já existe: membro aprovado lê, só ADM/master grava. Sem tabela nova. */
+  function buscarSorteios(){
+    if(!perfil || perfil.status!=="aprovado"){ sorteiosSalvos=[]; sorteiosErro=null; renderSorteiosHistorico(); return Promise.resolve(); }
+    return sb.from("configuracoes").select("valor").eq("chave","sorteio_times").maybeSingle()
+      .then(function(r){
+        if(r.error) throw r.error;
+        var lista = [];
+        if(r.data && r.data.valor){
+          try { lista = JSON.parse(r.data.valor); } catch(e){ lista = []; }
+        }
+        sorteiosSalvos = Array.isArray(lista) ? lista.filter(function(x){ return x && Array.isArray(x.times); }) : [];
+        sorteiosErro = null;
+      })
+      .catch(function(error){ sorteiosErro = error; })
+      .then(function(){ renderSorteiosHistorico(); });
+  }
+  function htmlSorteioSalvo(sv){
+    var times = sv.times.map(function(time, ti){
+      return '<div class="team"><h3>Time '+(ti+1)+'</h3><ul>'
+        + time.map(function(j, ji){
+            var eu = perfil && j.id===perfil.id;
+            return '<li><span>'+(ji===0?"⭐ ":"")+esc(j.nome||"Jogador")+(eu?" (você)":"")+'</span><small>'+esc(rotuloNivel(j.nivel))+'</small></li>';
+          }).join("")
+        + '</ul></div>';
+    }).join("");
+    return '<h4 style="margin:16px 0 8px">🎲 Sexta de '+esc(fmtData(sv.data))+' · '+esc(sv.times.length)+' times</h4>'
+      + '<div class="teams-grid">'+times+'</div>';
+  }
+  function renderSorteiosHistorico(){
+    var html;
+    if(sorteiosErro){
+      html = '<div class="feedback show warn">⚠️ Não consegui carregar os times salvos agora: '
+        + esc(traduzirErro(sorteiosErro))
+        + ' Confere a internet e recarrega a página pra tentar de novo.</div>';
+    } else if(!sorteiosSalvos.length){
+      html = '<div class="empty">Nenhum sorteio salvo ainda. Quando o ADM ⚜️ sortear e salvar, os times da sexta ficam guardados aqui — e os próximos sorteios evitam repetir essas duplas.</div>';
+    } else {
+      var recentes = sorteiosSalvos.slice().sort(function(a,b){
+        return String(b.data||"").localeCompare(String(a.data||"")) ||
+               String(b.criado_em||"").localeCompare(String(a.criado_em||""));
+      }).slice(0,6);
+      html = recentes.map(htmlSorteioSalvo).join("")
+        + (sorteiosSalvos.length>6 ? '<p class="hint">Mostrando os 6 sorteios mais recentes de '+sorteiosSalvos.length+' salvos.</p>' : '');
+    }
+    ["sorteios-historico","historico-times"].forEach(function(id){
+      var el = $(id); if(el) el.innerHTML = html;
+    });
+  }
+  function chavePar(a,b){ return a<b ? a+"|"+b : b+"|"+a; }
+  function penalidadesHistorico(){
+    // Dupla que jogou junta pesa mais quanto mais recente foi o sorteio.
+    var pen = {}, pesos = [6,4,3,2,1,1];
+    var recentes = sorteiosSalvos.slice().sort(function(a,b){
+      return String(b.criado_em||b.data||"").localeCompare(String(a.criado_em||a.data||""));
+    }).slice(0,6);
+    recentes.forEach(function(sv, idx){
+      sv.times.forEach(function(time){
+        for(var i=0;i<time.length;i++) for(var j=i+1;j<time.length;j++){
+          if(!time[i].id || !time[j].id) continue;
+          var k = chavePar(time[i].id, time[j].id);
+          pen[k] = (pen[k]||0) + pesos[idx];
+        }
+      });
+    });
+    return {pen:pen, considerados:recentes.length};
+  }
+  function buscarExperiencia(){
+    // Presenças confirmadas em jogos passados, por jogador (experiência no baba).
+    return Promise.all([
+      sb.from("jogos").select("id").lt("data", hojeSP()).neq("status","cancelado"),
+      sb.from("presencas").select("jogo_id,perfil_id,espera").eq("espera", false)
+    ]).then(function(rs){
+      if(rs[0].error) throw rs[0].error;
+      if(rs[1].error) throw rs[1].error;
+      var passados = {};
+      (rs[0].data||[]).forEach(function(j){ passados[j.id]=true; });
+      var cont = {};
+      (rs[1].data||[]).forEach(function(pr){
+        if(passados[pr.jogo_id]) cont[pr.perfil_id] = (cont[pr.perfil_id]||0)+1;
+      });
+      return cont;
+    });
+  }
+  function pontuarTimes(times, pen){
+    var forcas = times.map(function(t){ return t.reduce(function(s,j){return s+j.peso;},0); });
+    var exps = times.map(function(t){ return t.reduce(function(s,j){return s+j.exp;},0); });
+    var mediaF = forcas.reduce(function(a,b){return a+b;},0)/times.length;
+    var mediaE = exps.reduce(function(a,b){return a+b;},0)/times.length;
+    var pontos = 0, repetidas = 0;
+    times.forEach(function(t, ti){
+      pontos += Math.abs(forcas[ti]-mediaF)*10;
+      pontos += Math.abs(exps[ti]-mediaE)*1.5;
+      pontos += Math.abs(t.length - times[0].length)*20;
+      var levantadores = t.filter(function(j){ return j.posicao==="levantador"; }).length;
+      pontos += Math.abs(levantadores-1)*4;
+      for(var i=0;i<t.length;i++) for(var j=i+1;j<t.length;j++){
+        var p = pen[chavePar(t[i].id,t[j].id)]||0;
+        if(p>0) repetidas++;
+        pontos += p*6;
+      }
+    });
+    return {pontos:pontos, repetidas:repetidas};
+  }
+  function sortearComHistorico(jogadores, qtd, pen){
+    var melhor = null, melhorNota = null;
+    for(var tentativa=0; tentativa<500; tentativa++){
+      var lista = jogadores.slice();
+      lista.sort(function(){ return Math.random()-0.5; });
+      lista.sort(function(a,b){ return b.peso-a.peso; });
+      var times = [];
+      for(var i=0;i<qtd;i++) times.push([]);
+      lista.forEach(function(jog, idx){
+        var rodada = Math.floor(idx/qtd), pos = idx%qtd;
+        var destino = (rodada%2===0) ? pos : (qtd-1-pos); // serpente: equilibra nível
+        times[destino].push(jog);
+      });
+      var nota = pontuarTimes(times, pen);
+      if(!melhorNota || nota.pontos < melhorNota.pontos){ melhor = times; melhorNota = nota; }
+    }
+    // Capitão = maior nível do time, primeiro da lista.
+    melhor.forEach(function(t){ t.sort(function(a,b){ return b.peso-a.peso; }); });
+    return {times:melhor, repetidas:melhorNota.repetidas};
+  }
   $("btn-sortear").addEventListener("click", function(){
     if(!ehAdm()){ feedback("times-feedback","Só o ADM ⚜️ pode sortear os times.",true); return; }
     var conf = confirmados();
@@ -1207,31 +2406,88 @@
       feedback("times-feedback","Só tem "+conf.length+" confirmado(s) — precisa de pelo menos "+formatoTimes+" pra montar "+formatoTimes+" times. Confirma presença na lista primeiro!",true);
       return;
     }
-    var jogadores = conf.map(function(p){
-      var pf = perfisPorId[p.perfil_id]||{};
-      return { nome: pf.nome||"Jogador", nivel: pf.nivel, peso: pesoNivel(pf.nivel), papel: pf.papel };
+    var btn = $("btn-sortear");
+    btn.disabled = true; btn.textContent = "🎲 Sorteando com o histórico…";
+    Promise.all([buscarSorteios(), buscarExperiencia()]).then(function(rs){
+      var experiencia = rs[1] || {};
+      var hist = penalidadesHistorico();
+      var jogadores = conf.map(function(p){
+        var pf = perfisPorId[p.perfil_id]||{};
+        return { id:p.perfil_id, nome: pf.nome||"Jogador", nivel: pf.nivel, peso: pesoNivel(pf.nivel),
+                 papel: pf.papel, posicao: pf.posicao,
+                 exp: Math.min(experiencia[p.perfil_id]||0, 10) };
+      });
+      var resultado = sortearComHistorico(jogadores, formatoTimes, hist.pen);
+      var times = resultado.times;
+      timesSorteados = times;
+      sorteioAtualSalvo = false;
+      $("btn-copiar-times").disabled = false;
+      var btnSalvar = $("btn-salvar-sorteio");
+      btnSalvar.disabled = false;
+      btnSalvar.textContent = "💾 Salvar este sorteio no histórico";
+      $("times-resultado").innerHTML = '<div class="teams-grid">' + times.map(function(time, ti){
+        var soma = time.reduce(function(s,j){ return s+j.peso; },0);
+        return '<div class="team"><h3>Time '+(ti+1)+' <span class="pill blue">força '+soma+'</span></h3><ul>'
+          + time.map(function(j, ji){
+              return '<li><span>'+(ji===0?"⭐ ":"")+esc(j.nome)+((j.papel==="adm"||j.papel==="master")?" ⚜️":"")+'</span><small>'+esc(rotuloNivel(j.nivel))+'</small></li>';
+            }).join("")
+          + '</ul></div>';
+      }).join("") + '</div>';
+      feedback("times-feedback",
+        "Times sorteados olhando o histórico: " +
+        (hist.considerados
+          ? hist.considerados+" sorteio(s) anterior(es) considerado(s), pra não repetir as mesmas duplas"
+          : "ainda não há sorteio salvo, então valeu o equilíbrio por nível e presenças passadas") +
+        (resultado.repetidas
+          ? ". Mesmo assim sobraram "+resultado.repetidas+" dupla(s) repetida(s) — com esse tanto de gente nem sempre dá pra zerar."
+          : ". Nenhuma dupla repetida dos sorteios salvos! 🎉") +
+        " Não gostou? Toca em Sortear de novo. Gostou? Salva no histórico 💾");
+    }).catch(function(error){
+      feedback("times-feedback","⚠️ Não consegui sortear agora: "+traduzirErro(error)+" Confere a internet e toca em Sortear de novo — nenhum time foi salvo.",true);
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "🎲 Sortear times equilibrados";
     });
-    // embaralha dentro do mesmo nível, depois ordena do mais forte pro mais fraco
-    jogadores.sort(function(){ return Math.random()-0.5; });
-    jogadores.sort(function(a,b){ return b.peso-a.peso; });
-    var times = [];
-    for(var i=0;i<formatoTimes;i++) times.push([]);
-    jogadores.forEach(function(jog, idx){
-      var rodada = Math.floor(idx/formatoTimes), pos = idx%formatoTimes;
-      var destino = (rodada%2===0) ? pos : (formatoTimes-1-pos); // serpente: equilibra
-      times[destino].push(jog);
-    });
-    timesSorteados = times;
-    $("btn-copiar-times").disabled = false;
-    $("times-resultado").innerHTML = '<div class="teams-grid">' + times.map(function(time, ti){
-      var soma = time.reduce(function(s,j){ return s+j.peso; },0);
-      return '<div class="team"><h3>Time '+(ti+1)+' <span class="pill blue">força '+soma+'</span></h3><ul>'
-        + time.map(function(j, ji){
-            return '<li><span>'+(ji===0?"⭐ ":"")+esc(j.nome)+((j.papel==="adm"||j.papel==="master")?" ⚜️":"")+'</span><small>'+esc(rotuloNivel(j.nivel))+'</small></li>';
-          }).join("")
-        + '</ul></div>';
-    }).join("") + '</div>';
-    feedback("times-feedback","Times sorteados! Não gostou? Toca em Sortear de novo 🎲");
+  });
+  $("btn-salvar-sorteio").addEventListener("click", function(){
+    if(!ehAdm()){ feedback("times-feedback","Só o ADM ⚜️ pode salvar o sorteio no histórico.",true); return; }
+    if(!timesSorteados){ feedback("times-feedback","Sorteia os times primeiro, depois salva no histórico.",true); return; }
+    if(salvandoSorteio || sorteioAtualSalvo) return;
+    var btn = $("btn-salvar-sorteio");
+    salvandoSorteio = true;
+    btn.disabled = true; btn.textContent = "Salvando no histórico…";
+    buscarSorteios().then(function(){
+      if(sorteiosErro) throw sorteiosErro;
+      var dataJogo = jogo ? jogo.data : proximaSextaISO();
+      var novo = {
+        jogo_id: jogo ? jogo.id : null,
+        data: dataJogo,
+        formato: timesSorteados.length,
+        criado_em: new Date().toISOString(),
+        times: timesSorteados.map(function(time){
+          return time.map(function(j){ return {id:j.id, nome:j.nome, nivel:j.nivel}; });
+        })
+      };
+      // Um sorteio oficial por jogo: salvar de novo troca o daquele jogo.
+      var lista = sorteiosSalvos.filter(function(sv){
+        return !(sv.data===dataJogo && ((sv.jogo_id||null)===(novo.jogo_id||null)));
+      });
+      lista.push(novo);
+      lista = lista.slice(-24);
+      return sb.from("configuracoes").upsert(
+        {chave:"sorteio_times", valor:JSON.stringify(lista), atualizado_em:new Date().toISOString()},
+        {onConflict:"chave"}
+      ).then(function(r){
+        if(r.error) throw r.error;
+        sorteiosSalvos = lista;
+        sorteioAtualSalvo = true;
+        renderSorteiosHistorico();
+        btn.textContent = "✅ Sorteio salvo no histórico";
+        feedback("times-feedback","Sorteio salvo! 📜 Ele já aparece em Times das sextas anteriores e entra na conta do próximo sorteio, pra não repetir as duplas.");
+      });
+    }).catch(function(error){
+      btn.disabled = false; btn.textContent = "💾 Salvar este sorteio no histórico";
+      feedback("times-feedback","⚠️ Não consegui salvar o sorteio: "+traduzirErro(error)+" Os times continuam na tela — confere a internet e toca em Salvar de novo.",true);
+    }).then(function(){ salvandoSorteio = false; });
   });
   $("btn-copiar-times").addEventListener("click", function(){
     if(!timesSorteados) return;
@@ -1383,15 +2639,44 @@
   });
   $("form-perfil").addEventListener("submit", function(ev){
     ev.preventDefault(); limparMsg();
+    var nascimento = validarCampoNascimento($("perfil-nascimento"), true);
+    if(!nascimento.ok){
+      feedback("perfil-feedback", nascimento.erro, true);
+      $("perfil-nascimento").focus();
+      return;
+    }
     var btn=$("btn-perfil");
     comBotao(btn,"Salvando…",function(){
       // Sem nivel aqui de propósito: nível só muda com autorização do Master.
+      // Data completa fica em contatos (dono + administração), nunca em perfis.
       return sb.from("perfis").update({nome:$("perfil-nome").value.trim(), posicao:$("perfil-posicao").value}).eq("id",perfil.id)
         .select().single()
         .then(function(r){
           if(r.error) throw r.error;
-          perfil = r.data; nivelPainelEditado = false; renderTudo();
-          feedback("perfil-feedback","Perfil salvo! ✅");
+          perfil = r.data;
+          if(!meuContato){
+            if(nascimento.iso){
+              throw new Error("Teu nome e posição foram salvos, mas não achei teu contato privado pra guardar a data de nascimento. Fala com a administração pra completar teu cadastro — a data não foi salva.");
+            }
+            return null;
+          }
+          return sb.from("contatos").update({data_nascimento:nascimento.iso})
+            .eq("perfil_id",perfil.id).select().single()
+            .then(function(q){
+              if(q.error) throw new Error("Teu nome e posição foram salvos, mas a data de nascimento não foi salva ("+(q.error.message||q.error)+"). Se a administração ainda não ativou o campo no banco, pede pra ela ativar e tenta de novo.");
+              meuContato = q.data; meuContatoErro = null;
+            });
+        })
+        .then(function(){
+          nivelPainelEditado = false;
+          return buscarAniversariantesMes().then(function(){
+            renderTudo();
+            feedback("perfil-feedback","Perfil salvo! ✅"+(nascimento.iso ? " Data de nascimento guardada só pra você e pra administração. 🎂" : ""));
+          });
+        })
+        .catch(function(error){
+          renderTudo();
+          feedback("perfil-feedback", traduzirErro(error) + (error && error.message ? " Detalhe: " + error.message : ""), true);
         });
     });
   });
@@ -1448,8 +2733,95 @@
   });
 
 
+  function prepararFotoPerfil(arquivo){
+    return new Promise(function(resolve,reject){
+      if(!arquivo){ reject(new Error("Escolhe uma foto primeiro, no campo Escolher foto do celular.")); return; }
+      if(["image/jpeg","image/png","image/webp"].indexOf(arquivo.type)<0){
+        reject(new Error("Essa foto não é JPG, PNG ou WEBP. Escolhe uma foto nesses formatos."));
+        return;
+      }
+      if(arquivo.size>8*1024*1024){
+        reject(new Error("Essa foto está muito pesada (mais de 8 MB). Escolhe uma foto menor."));
+        return;
+      }
+      var url=URL.createObjectURL(arquivo);
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var lado=Math.min(img.naturalWidth,img.naturalHeight);
+          var canvas=document.createElement("canvas");
+          canvas.width=512; canvas.height=512;
+          var ctx=canvas.getContext("2d");
+          ctx.drawImage(img,(img.naturalWidth-lado)/2,(img.naturalHeight-lado)/2,lado,lado,0,0,512,512);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(function(blob){
+            if(blob) resolve(blob);
+            else reject(new Error("Não consegui preparar essa foto neste celular. Tenta outra foto."));
+          },"image/jpeg",0.85);
+        }catch(e){ URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); reject(new Error("Não consegui abrir essa foto. Tenta outra imagem do celular.")); };
+      img.src=url;
+    });
+  }
+  $("btn-enviar-foto").addEventListener("click",function(){
+    var btn=this, campo=$("foto-perfil-arquivo");
+    var arquivo=campo && campo.files && campo.files[0];
+    btn.disabled=true; var textoAntes=btn.textContent; btn.textContent="Enviando foto…";
+    prepararFotoPerfil(arquivo)
+      .then(function(blob){
+        var caminho=perfil.id+"/perfil.jpg";
+        return sb.storage.from("avatares").upload(caminho,blob,{
+            upsert:true, contentType:"image/jpeg", cacheControl:"3600"
+          })
+          .then(function(r){
+            if(r.error) throw new Error("Não consegui enviar a foto ("+(r.error.message||r.error)+"). Se a área de fotos ainda não foi ativada no banco, pede pro Master rodar o SQL preparado. Tua foto antiga continua como estava.");
+            return sb.from("perfis").update({foto_path:caminho}).eq("id",perfil.id).select().single();
+          })
+          .then(function(r){
+            if(r.error) throw new Error("A foto subiu, mas não consegui ligar ela ao teu perfil ("+(r.error.message||r.error)+"). Se a coluna de foto ainda não foi ativada no banco, pede pro Master rodar o SQL preparado.");
+            perfil=r.data; delete fotoUrls[caminho];
+            if(campo) campo.value="";
+            return buscarLista().then(function(){
+              renderTudo();
+              feedback("foto-perfil-feedback","Foto de perfil salva! 📷 Ela aparece na lista, no histórico e na análise interna. Só membro aprovado vê.");
+            });
+          });
+      })
+      .catch(function(error){
+        feedback("foto-perfil-feedback", error && error.message ? error.message : "Não consegui enviar a foto. Tenta de novo.", true);
+      })
+      .then(function(){ btn.disabled=false; btn.textContent=textoAntes; });
+  });
+  $("btn-remover-foto").addEventListener("click",function(){
+    var btn=this;
+    if(!perfil.foto_path){
+      feedback("foto-perfil-feedback","Você ainda não tem foto de perfil — o site está mostrando as iniciais do teu nome.");
+      return;
+    }
+    if(!window.confirm("Remover tua foto de perfil? O site volta a mostrar as iniciais do teu nome.")) return;
+    btn.disabled=true; var textoAntes=btn.textContent; btn.textContent="Removendo foto…";
+    var caminho=perfil.foto_path;
+    sb.from("perfis").update({foto_path:null}).eq("id",perfil.id).select().single()
+      .then(function(r){
+        if(r.error) throw r.error;
+        perfil=r.data; delete fotoUrls[caminho];
+        return sb.storage.from("avatares").remove([caminho])
+          .then(function(){ return buscarLista(); })
+          .then(function(){
+            renderTudo();
+            feedback("foto-perfil-feedback","Foto removida. Agora o site mostra as iniciais do teu nome.");
+          });
+      })
+      .catch(function(error){
+        feedback("foto-perfil-feedback","Não consegui remover a foto: "+(error.message||error)+". Ela continua aparecendo por enquanto.",true);
+      })
+      .then(function(){ btn.textContent=textoAntes; btn.disabled=!perfil.foto_path; });
+  });
+
   function mascaraTelefone(el){ el.addEventListener("input",function(){ var v=el.value.replace(/\D/g,"").slice(0,11); if(v.length>6) v="("+v.slice(0,2)+") "+v.slice(2,7)+"-"+v.slice(7); else if(v.length>2) v="("+v.slice(0,2)+") "+v.slice(2); else if(v.length>0) v="("+v; el.value=v; }); }
   ["cad-telefone","cad-emergencia-telefone","comp-telefone","comp-emergencia-telefone"].forEach(function(id){ var el=$(id); if(el) mascaraTelefone(el); });
+  ["cad-nascimento","comp-nascimento","perfil-nascimento"].forEach(function(id){ mascaraDataNascimento($(id)); });
   function emailValido(v){ return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.trim()); }
   /* ---------- Entrada: login, cadastro, sair ---------- */
   function trocarAba(qual){
@@ -1470,10 +2842,17 @@
     });
   });
   function lerDados(prefixo){
+    var nascimento = validarCampoNascimento($(prefixo+"nascimento"), true);
+    if(!nascimento.ok){
+      var erro = new Error(nascimento.erro);
+      erro.campoNascimento = prefixo+"nascimento";
+      throw erro;
+    }
     return {
       nome: $(prefixo+"nome").value.trim(),
       nivel: $(prefixo+"nivel").value,
       posicao: $(prefixo+"posicao").value,
+      data_nascimento: nascimento.iso,
       telefone: $(prefixo+"telefone").value.trim(),
       emergencia_nome: $(prefixo+"emergencia-nome").value.trim(),
       emergencia_telefone: $(prefixo+"emergencia-telefone").value.trim()
@@ -1486,11 +2865,17 @@
       return sb.from("perfis").insert({id:user.id, nome:dados.nome, nivel:dados.nivel, posicao:dados.posicao})
         .select().single().then(function(r2){ if(r2.error) throw r2.error; return r2.data; });
     }).then(function(pf){
-      return sb.from("contatos").select("perfil_id").eq("perfil_id",user.id).maybeSingle().then(function(r){
+      return sb.from("contatos").select("perfil_id,data_nascimento").eq("perfil_id",user.id).maybeSingle().then(function(r){
         if(r.error) throw r.error;
-        if(r.data) return pf;
+        if(r.data){
+          if(r.data.data_nascimento || !dados.data_nascimento) return pf;
+          return sb.from("contatos").update({data_nascimento:dados.data_nascimento})
+            .eq("perfil_id",user.id)
+            .then(function(r2){ if(r2.error) throw r2.error; return pf; });
+        }
         return sb.from("contatos").insert({perfil_id:user.id, telefone:dados.telefone,
-          emergencia_nome:dados.emergencia_nome, emergencia_telefone:dados.emergencia_telefone})
+          emergencia_nome:dados.emergencia_nome, emergencia_telefone:dados.emergencia_telefone,
+          data_nascimento:dados.data_nascimento})
           .then(function(r2){ if(r2.error) throw r2.error; return pf; });
       });
     });
@@ -1508,6 +2893,9 @@
       '<div class="summary-row"><span class="k">Nome</span><span>'+esc(perfil.nome)+'</span></div>'
       + '<div class="summary-row"><span class="k">E-mail do login</span><span>'+esc(usuario.email||"")+'</span></div>'
       + '<div class="summary-row"><span class="k">Nível · Posição</span><span>'+esc(rotuloNivel(perfil.nivel))+' · '+esc(rotuloPosicao(perfil.posicao))+'</span></div>'
+      + '<div class="summary-row"><span class="k">Data de nascimento</span><span>'+
+        (meuContato && meuContato.data_nascimento ? esc(fmtDataNascimento(meuContato.data_nascimento)) : 'Ainda não cadastrada')+
+        '<br><small>Só você e a administração veem a data completa.</small></span></div>'
       + '<div class="summary-row"><span class="k">Status</span><span class="pill '+(bloqueado?"red":"amber")+'">'+esc(perfil.status)+'</span></div>';
     $("hero-status").textContent = bloqueado ? "Cadastro não liberado" : "Aguardando aprovação";
   }
@@ -1526,7 +2914,7 @@
       if(r.error) throw r.error;
       perfil = r.data;
       if(!perfil){ mostrarTela("tela-completar"); $("hero-status").textContent="Completar cadastro"; return; }
-      if(perfil.status!=="aprovado"){ mostrarPendente(); return; }
+      if(perfil.status!=="aprovado"){ return buscarMeuContato().then(mostrarPendente); }
       return entrarNoSite().then(function(){
         toast("Você entrou no site do JAV! 🏐 Fala, "+primeiroNome(perfil.nome)+".");
       });
@@ -1550,7 +2938,13 @@
   $("form-cadastro").addEventListener("submit", function(ev){
     ev.preventDefault(); limparMsg();
     if(!sb){ mostrarMsg("erro","A ligação com o banco não carregou. Recarrega a página e tenta de novo."); return; }
-    var dados = lerDados("cad-");
+    var dados;
+    try { dados = lerDados("cad-"); }
+    catch(e){
+      mostrarMsg("erro", e.message);
+      if(e.campoNascimento && $(e.campoNascimento)) $(e.campoNascimento).focus();
+      return;
+    }
     var email = $("cad-email").value.trim();
     var btn=$("btn-cadastrar");
     comBotao(btn,"Criando tua conta…",function(){
@@ -1572,9 +2966,16 @@
   });
   $("form-completar").addEventListener("submit", function(ev){
     ev.preventDefault(); limparMsg();
+    var dados;
+    try { dados = lerDados("comp-"); }
+    catch(e){
+      mostrarMsg("erro", e.message);
+      if(e.campoNascimento && $(e.campoNascimento)) $(e.campoNascimento).focus();
+      return;
+    }
     var btn=$("btn-completar");
     comBotao(btn,"Gravando…",function(){
-      return gravarPerfilEContato(usuario, lerDados("comp-")).then(function(){
+      return gravarPerfilEContato(usuario, dados).then(function(){
         mostrarTela("tela-carregando");
         return aposLogin(usuario).then(function(){
           mostrarMsg("ok","Perfil gravado! Agora é esperar a aprovação do ADM ⚜️");
@@ -1614,8 +3015,13 @@
     function fim(){
       saindoDaConta = false;
       usuario = null; perfil = null; presencas = []; pagamentos = []; perfisPorId = {};
-      linkGrupo = null; chavePix = null; timesSorteados = null; notaFeedback = 0; viewAtual = "inicio";
+      linkGrupo = null; chavePix = null; listaLiberacao = null; listaLiberacaoErro = null;
+      timesSorteados = null; notaFeedback = 0; viewAtual = "inicio";
       pedidoNivelPendente = null; nivelPainelEditado = false; enviandoPedidoNivel = false;
+      historicoMembro = null; historicoErro = null; carregandoHistorico = false;
+      sorteiosSalvos = []; sorteiosErro = null; salvandoSorteio = false; sorteioAtualSalvo = false;
+      meuContato = null; meuContatoErro = null; aniversariantesMes = []; aniversariantesErro = null;
+      fotoUrls = {}; fotoUrlsErro = null; promovidoAvisoFechadoId = null;
       adm = { pendentes:[], bloqueados:[], membros:[], contatos:{}, mensagens:[], feedback:[] };
       $("nav-adm").hidden = true;
       $("painel-adm-row").hidden = true;
@@ -1642,6 +3048,12 @@
       fim();
     }).catch(falhar);
   }
+  $("btn-atualizar-historico").addEventListener("click", function(){
+    limparMsg();
+    Promise.all([buscarHistoricoMembro(), buscarSorteios()]).then(function(){
+      if(!historicoErro) toast("Histórico atualizado! 📜");
+    });
+  });
   document.querySelectorAll("[data-sair-conta]").forEach(function(btn){
     btn.addEventListener("click", sair);
   });
