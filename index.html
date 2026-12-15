@@ -36,6 +36,8 @@
   .campo-erro{display:none;margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--danger-bg);color:var(--danger);font-weight:700}
   .campo-erro.show{display:block}
   .adm-papel-acoes .btn{min-height:56px}
+  .adm-pagamento-acoes .btn{min-height:56px}
+  .pagamento-opcoes .btn{min-height:56px}
   .faixa-promovido{margin:0 0 16px;padding:16px;border-radius:16px;background:var(--success-bg,#e8f7ee);border:1.5px solid var(--success,#2e9e5b);font-weight:700}
   .faixa-promovido .btn{margin-top:12px;min-height:56px}
   .avatar{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;border-radius:50%;overflow:hidden;background:var(--surface-muted,#eef1f6);border:1.5px solid var(--line);font-weight:900}
@@ -410,7 +412,7 @@
       <h2>Caixa da sexta</h2>
       <div id="adm-caixa"></div>
       <h3 style="margin-top:18px">Marcar pagamento 💰</h3>
-      <p class="muted small">Toca em <strong>Marcar pago</strong> conforme o Pix cai. Avulso R$ 3 · mensalista R$ 10.</p>
+      <p class="muted small">Conforme o Pix cai, toca no valor que a pessoa pagou: <strong>R$ 3 avulso</strong> mantém avulso; <strong>R$ 10 mensalista</strong> vira mensalista automaticamente, sem trocar o tipo na mão.</p>
       <div id="adm-pagamentos"></div>
       <div class="btn-row"><button class="btn btn-navy" id="btn-copiar-cobranca" type="button">📋 Copiar cobrança p/ WhatsApp</button></div>
     </div>
@@ -460,7 +462,7 @@
 
     <div class="card">
       <h2>Membros do clube</h2>
-      <p class="muted small">Troca o tipo (avulso/mensalista) quando alguém fechar o mês. Papel de ADM/master só quem a administração indicar.</p>
+      <p class="muted small">O tipo muda sozinho pelo pagamento marcado (R$ 10 = mensalista, R$ 3 = avulso). O botão abaixo é só pra corrigir na mão se precisar. Papel de ADM/master só quem a administração indicar.</p>
       <div id="adm-membros"></div>
     </div>
   </section>
@@ -673,6 +675,11 @@
   function rotuloPosicao(p){ return {levantador:"Levantador",ponteiro:"Ponteiro",central:"Central",oposto:"Oposto",libero:"Líbero","ainda nao sei":"Ainda não sei"}[p] || p || "—"; }
   function rotuloTipo(t){ return t==="mensalista" ? "Mensalista" : "Avulso"; }
   function valorDe(p){ return p && p.tipo==="mensalista" ? 10 : 3; }
+  // Vínculo pelo pagamento: R$ 10 (mensalidade) vira mensalista automático;
+  // R$ 3 (a sexta) mantém/volta avulso. A trava de verdade é o gatilho no
+  // banco (supabase-mensalista-automatico.sql); a tela reforça na hora.
+  function tipoPeloPagamento(valor){ return Number(valor) >= 10 ? "mensalista" : "avulso"; }
+  function mesReferenciaDoJogo(){ return jogo ? String(jogo.data).slice(0,7) + "-01" : null; }
   function reais(v){ return "R$ " + Number(v||0).toFixed(2).replace(".",","); }
 
   function hojeSP(){
@@ -1115,14 +1122,22 @@
   }
   function htmlPagamento(){
     var pagos = pagosDoJogo();
-    var status = !jogo
-      ? '<p class="hint" style="margin-top:16px">💰 Teu valor: <strong>'+reais(valorDe(perfil))+'</strong> '+(perfil.tipo==="mensalista"?"no mês":"na sexta")+'. A lista ainda não foi criada/liberada, mas o botão de pagar já fica aqui.</p>'
-      : (pagos[perfil.id]
-          ? '<div class="feedback show" style="margin-top:16px">💰 Teu pagamento tá marcado como pago. Valeu!</div>'
-          : '<div class="feedback show warn" style="margin-top:16px">Teu pagamento de '+reais(valorDe(perfil))+' ainda não tá marcado. Paga no Pix e avisa o ADM ⚜️ pra marcar teu 💰.</div>');
+    var meuPg = jogo ? pagos[perfil.id] : null;
+    var status;
+    if(!jogo){
+      status = '<p class="hint" style="margin-top:16px">💰 Teu valor: <strong>'+reais(valorDe(perfil))+'</strong> '+(perfil.tipo==="mensalista"?"no mês":"na sexta")+'. A lista ainda não foi criada/liberada, mas os botões de pagar já ficam aqui.</p>';
+    } else if(meuPg && Number(meuPg.valor) >= 10){
+      status = '<div class="feedback show" style="margin-top:16px">🎉 Pagamento de '+reais(meuPg.valor)+' identificado: você é <strong>mensalista</strong> automaticamente neste mês, sem o ADM precisar mexer no teu cadastro. Valeu!</div>';
+    } else if(meuPg){
+      status = '<div class="feedback show" style="margin-top:16px">💰 Teu pagamento de '+reais(meuPg.valor)+' tá marcado como pago (avulso, esta sexta). Valeu!</div>';
+    } else {
+      status = '<div class="feedback show warn" style="margin-top:16px">Teu pagamento ainda não tá marcado. Paga no Pix e avisa o ADM ⚜️ pra marcar teu 💰: <strong>R$ 10,00</strong> e você vira mensalista automaticamente; <strong>R$ 3,00</strong> e continua avulso, só esta sexta.</div>';
+    }
     return status
-      + '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="pagar-pix">💰 Pagar no Pix — '+reais(valorDe(perfil))+'</button></div>'
-      + '<p class="hint">'+(chavePix ? 'Toca no botão pra copiar a chave Pix protegida, paga no teu banco e avisa o ADM ⚜️.' : '🔒 A chave Pix ainda não foi cadastrada no site — o ADM ⚜️ salva ela no painel, protegida no banco. Por enquanto, pede a chave pra ele.')+'</p>';
+      + '<div class="btn-row pagamento-opcoes">'
+      + '<button class="btn btn-ghost" type="button" data-acao="pagar-pix" data-valor="3">💰 Pix R$ 3,00 — avulso (esta sexta)</button>'
+      + '<button class="btn btn-primary" type="button" data-acao="pagar-pix" data-valor="10">⭐ Pix R$ 10,00 — virar mensalista</button></div>'
+      + '<p class="hint">'+(chavePix ? 'Toca no botão do valor que você vai pagar pra copiar a chave Pix protegida, paga no teu banco e avisa o ADM ⚜️ o valor. Quando ele marcar, o sistema identifica: R$ 10 = mensalista automático, R$ 3 = avulso.' : '🔒 A chave Pix ainda não foi cadastrada no site — o ADM ⚜️ salva ela no painel, protegida no banco. Por enquanto, pede a chave pra ele e avisa o valor pago: R$ 10 vira mensalista automático, R$ 3 continua avulso.')+'</p>';
   }
   function rotuloPresencaMembro(){
     var minha = minhaPresenca();
@@ -1138,7 +1153,9 @@
   function rotuloPagamentoMembro(){
     var valor = reais(valorDe(perfil)) + (perfil.tipo === "mensalista" ? " no mês" : " na sexta");
     if(!jogo) return valor + " · marcação aparece quando a lista for criada e liberada";
-    return pagosDoJogo()[perfil.id] ? "💰 Pago · " + valor : "Pendente · " + valor;
+    var pg = pagosDoJogo()[perfil.id];
+    if(pg) return "💰 Pago · " + reais(pg.valor) + (Number(pg.valor) >= 10 ? " · mensalista automático ⭐" : " · avulso");
+    return "Pendente · " + valor;
   }
 
   /* ---------- Histórico do membro (só tabelas existentes) ---------- */
@@ -1869,10 +1886,12 @@
       : (todosLista.length ? todosLista.map(function(p){
           var pf = perfisPorId[p.perfil_id]||{}, pg = pagos[p.perfil_id];
           return '<div class="adm-row"><span class="who"><span class="nome">'+esc(pf.nome||"Jogador")+(pg?" 💰":"")+'</span>'
-            + '<span class="det" style="display:block">'+esc(rotuloTipo(pf.tipo))+' · '+reais(valorDe(pf))+(p.espera?" · lista de espera":"")+(pg?" · pago":" · falta pagar")+'</span></span>'
-            + '<span class="acts">'+(pg
-                ? '<button class="btn btn-ghost btn-sm" type="button" data-acao="desmarcar-pago" data-id="'+esc(pg.id)+'">Desfazer 💰</button>'
-                : '<button class="btn btn-primary btn-sm" type="button" data-acao="marcar-pago" data-id="'+esc(p.perfil_id)+'">Marcar pago 💰</button>')
+            + '<span class="det" style="display:block">'+esc(rotuloTipo(pf.tipo))+(p.espera?" · lista de espera":"")
+            + (pg ? ' · pago '+reais(pg.valor)+(Number(pg.valor)>=10?' · mensalista automático ⭐':' · avulso') : ' · falta pagar — marca pelo valor que caiu no Pix')+'</span></span>'
+            + '<span class="acts adm-pagamento-acoes">'+(pg
+                ? '<button class="btn btn-ghost" type="button" data-acao="desmarcar-pago" data-id="'+esc(pg.id)+'">Desfazer 💰</button>'
+                : '<button class="btn btn-ghost" type="button" data-acao="marcar-pago" data-id="'+esc(p.perfil_id)+'" data-valor="3">💰 R$ 3 avulso</button>'
+                + '<button class="btn btn-primary" type="button" data-acao="marcar-pago" data-id="'+esc(p.perfil_id)+'" data-valor="10">⭐ R$ 10 mensalista</button>')
             + '</span></div>';
         }).join("") : '<div class="empty">Ninguém na lista ainda.</div>');
     var abertas = adm.mensagens.filter(function(m){ return m.status==="aberta"; });
@@ -1979,8 +1998,9 @@
       }
     }
     else if(acao==="pagar-pix"){
+      var valorPix = Number(btn.getAttribute("data-valor")) >= 10 ? 10 : 3;
       if(!chavePix){ toast("🔒 A chave Pix ainda não foi cadastrada — pede pro ADM ⚜️ salvar no painel."); return; }
-      var copiado = function(){ toast("Chave Pix copiada! 💰 Paga "+reais(valorDe(perfil))+" no teu banco e avisa o ADM ⚜️."); };
+      var copiado = function(){ toast("Chave Pix copiada! 💰 Paga "+reais(valorPix)+" no teu banco e avisa o ADM ⚜️ o valor"+(valorPix>=10?" — marcado, você vira mensalista automático ⭐.":" — avulso, só esta sexta.")); };
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(chavePix).then(copiado).catch(function(){ window.prompt("Copia a chave Pix do JAV:", chavePix); });
       } else {
@@ -2170,10 +2190,30 @@
       });
     }
     else if(acao==="marcar-pago"){
-      var pf = perfisPorId[id];
+      var pf = perfisPorId[id] || {};
+      var valorPago = Number(btn.getAttribute("data-valor")) >= 10 ? 10 : 3;
+      var novoTipo = tipoPeloPagamento(valorPago);
+      var jaEra = pf.tipo === novoTipo;
       comBotao(btn,"Marcando…",function(){
-        return sb.from("pagamentos").insert({perfil_id:id, jogo_id:jogo.id, valor:valorDe(pf), forma:"pix", status:"pago", pago_em:new Date().toISOString()})
-          .then(function(r){ if(r.error) throw r.error; return buscarLista().then(function(){ renderTudo(); toast("💰 Pago marcado pra "+nomeDe(id)+"."); }); });
+        var registro = {perfil_id:id, jogo_id:jogo.id, valor:valorPago, forma:"pix", status:"pago", pago_em:new Date().toISOString()};
+        if(valorPago >= 10) registro.mes_referencia = mesReferenciaDoJogo();
+        return sb.from("pagamentos").insert(registro)
+          .then(function(r){
+            if(r.error) throw r.error;
+            // Reforço na tela: o gatilho no banco faz o mesmo sozinho.
+            // R$ 3 não rebaixa quem já pagou R$ 10 neste mês (pagosDoJogo
+            // já mostra 💰 e nem oferece marcar de novo nesta sexta).
+            if(jaEra) return null;
+            return sb.from("perfis").update({tipo:novoTipo}).eq("id",id)
+              .then(function(q){
+                if(q.error) throw new Error("Pagamento de "+reais(valorPago)+" marcado, mas não consegui atualizar o vínculo de "+nomeDe(id)+" pra "+rotuloTipo(novoTipo).toLowerCase()+" ("+(q.error.message||q.error)+"). Confere no painel e corrige pelo botão de trocar tipo, se precisar.");
+              });
+          })
+          .then(function(){ return recarregarApp().then(function(){
+            toast(valorPago >= 10
+              ? "⭐ "+nomeDe(id)+" pagou "+reais(valorPago)+" e virou mensalista automaticamente."
+              : "💰 "+nomeDe(id)+" pagou "+reais(valorPago)+" — avulso, esta sexta.");
+          }); });
       });
     }
     else if(acao==="desmarcar-pago"){
