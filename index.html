@@ -46,11 +46,15 @@
   .foto-perfil-area{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:12px 0}
   .foto-perfil-acoes{flex:1;min-width:220px}
   .foto-perfil-acoes .btn{min-height:56px}
+  #foto-perfil-arquivo{min-height:56px;width:100%}
+  #btn-perfil{min-height:56px}
   .regras-lista{margin:12px 0 0;padding-left:22px}
   .regras-lista li{margin:10px 0}
   a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
   @media(max-width:560px){
     .painel-membro-resumo .summary-row .v{text-align:left}
+    nav.bottom button{font-size:.72rem;padding:8px 0}
+    nav.bottom button .ico{font-size:1.15rem}
   }
 </style>
 </head>
@@ -314,6 +318,7 @@
       <button class="btn quick-btn" type="button" data-go="clube">⭐ Avaliar a sexta</button>
       <button class="btn quick-btn" type="button" data-go="clube" data-scroll="falar-adm-card">💬 Falar com o ADM ⚜️</button>
       <button class="btn quick-btn" type="button" data-go="regras">📜 Regras do JAV</button>
+      <button class="btn quick-btn" type="button" data-go="perfil">👤 Meu perfil e foto</button>
     </div>
     <div class="btn-row" id="painel-adm-row" hidden>
       <a class="btn btn-primary btn-block" href="adm.html">⚜️ Painel ADM</a>
@@ -571,7 +576,16 @@
     </div>
 
     <div class="card">
-      <h2>Meu perfil</h2>
+      <h2>👤 Meu perfil e foto</h2>
+      <p class="muted">Foto de perfil e teus dados ficam agora na aba <strong>Perfil</strong>, aqui embaixo na tela.</p>
+      <button class="btn btn-primary btn-block" type="button" data-go="perfil" style="min-height:56px">👤 Abrir meu perfil e pôr foto</button>
+    </div>
+  </section>
+
+  <section id="view-perfil" class="view">
+    <div class="card">
+      <h2>👤 Meu perfil</h2>
+      <p class="muted">Aqui você põe tua foto e edita teus dados. Toca em <strong>Escolher foto do celular</strong>, escolhe a foto e depois em <strong>📷 Enviar minha foto</strong>.</p>
       <div id="meu-perfil"></div>
       <h3 style="margin-top:20px">📷 Foto de perfil</h3>
       <p class="muted">Tua foto aparece na lista da sexta, no histórico e na análise interna de jogadores. Sem foto, o site mostra as iniciais do teu nome.</p>
@@ -635,6 +649,7 @@
     <button type="button" data-view="adm" id="nav-adm" hidden><span class="ico">⚜️</span>ADM ⚜️</button>
     <button type="button" data-view="regras"><span class="ico">📜</span>Regras</button>
     <button type="button" data-view="clube"><span class="ico">🏐</span>Clube</button>
+    <button type="button" data-view="perfil"><span class="ico">👤</span>Perfil</button>
   </div>
 </nav>
 
@@ -922,7 +937,7 @@
   }
   function irPara(view, scrollId){
     viewAtual = view;
-    ["inicio","lista","times","adm","regras","clube"].forEach(function(v){
+    ["inicio","lista","times","adm","regras","clube","perfil"].forEach(function(v){
       $("view-"+v).classList.toggle("active", v===view);
     });
     document.querySelectorAll("#bottom-nav button").forEach(function(b){
