@@ -483,7 +483,931 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="supabase.js"></script>
-<script src="app.js"></script>
+<script>
+/* app.js embutido: o upload do arquivo .js falhou pelo celular */
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://xjztpjuggoxmdcbqmtws.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mu4vIPSxKWNNe9e_lWt5xw_i1G84CTh";
+  var sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+
+  var usuario = null, perfil = null, jogo = null;
+  var presencas = [], perfisPorId = {}, pagamentos = [], avisos = [];
+  var adm = { pendentes:[], bloqueados:[], membros:[], contatos:{}, mensagens:[], feedback:[] };
+  var formatoTimes = 4, timesSorteados = null, notaFeedback = 0, viewAtual = "inicio";
+  var linkGrupo = null, chavePix = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(t){ var d=document.createElement("div"); d.textContent = t==null?"":String(t); return d.innerHTML; }
+  function ehAdm(){ return perfil && (perfil.papel==="adm" || perfil.papel==="master") && perfil.status==="aprovado"; }
+  function primeiroNome(n){ return String(n||"").trim().split(/\s+/)[0] || "jogador"; }
+  function rotuloNivel(n){ return {iniciante:"Iniciante",intermediario:"Intermediário",avancado:"Avançado"}[n] || n || "—"; }
+  function rotuloPosicao(p){ return {levantador:"Levantador",ponteiro:"Ponteiro",central:"Central",oposto:"Oposto",libero:"Líbero","ainda nao sei":"Ainda não sei"}[p] || p || "—"; }
+  function rotuloTipo(t){ return t==="mensalista" ? "Mensalista" : "Avulso"; }
+  function valorDe(p){ return p && p.tipo==="mensalista" ? 10 : 3; }
+  function reais(v){ return "R$ " + Number(v||0).toFixed(2).replace(".",","); }
+
+  function hojeSP(){
+    try { return new Date().toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"}); }
+    catch(e){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  }
+  function parseData(iso){ var p=String(iso).split("-"); return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])); }
+  function isoDe(d){ return d.toISOString().slice(0,10); }
+  function proximaSextaISO(){
+    var d = parseData(hojeSP());
+    var diff = (5 - d.getUTCDay() + 7) % 7; // 0 = hoje é sexta
+    d.setUTCDate(d.getUTCDate()+diff);
+    return isoDe(d);
+  }
+  var DIAS = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+  function fmtData(iso){
+    if(!iso) return "—";
+    var d = parseData(iso), p = String(iso).split("-");
+    return DIAS[d.getUTCDay()] + ", " + p[2] + "/" + p[1] + "/" + p[0];
+  }
+  function fmtDataCurta(iso){ if(!iso) return "—"; var p=String(iso).split("-"); return p[2]+"/"+p[1]; }
+  function fmtHora(h){ return h ? String(h).slice(0,5).replace(":00","h").replace(":","h") : "19h"; }
+  function fmtQuando(ts){
+    if(!ts) return "";
+    try { return new Date(ts).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }
+    catch(e){ return ""; }
+  }
+
+  var toastTimer = null;
+  function toast(texto){
+    var el = $("toast"); el.textContent = texto; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 4200);
+  }
+  function mostrarMsg(tipo, texto, detalhe){
+    var el = $("msg"); el.className = "show " + tipo; el.textContent = texto;
+    if(detalhe){ var s=document.createElement("small"); s.textContent = "Detalhe: " + detalhe; el.appendChild(s); }
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  function limparMsg(){ $("msg").className=""; $("msg").textContent=""; }
+  function feedback(id, texto, warn){
+    var el = $(id); if(!el) return;
+    el.textContent = texto; el.className = "feedback show" + (warn ? " warn" : "");
+  }
+  function traduzirErro(error){
+    var m = (error && error.message) ? error.message : String(error||"");
+    var b = m.toLowerCase();
+    if(b.indexOf("invalid login credentials")>-1) return "E-mail ou senha não conferem. Confira e tente de novo.";
+    if(b.indexOf("already registered")>-1 || b.indexOf("already been registered")>-1) return "Esse e-mail já tem conta. Use a aba Entrar.";
+    if(b.indexOf("email not confirmed")>-1) return "O e-mail ainda não foi confirmado. Abra a caixa de entrada, toque no link de confirmação e depois entre por aqui.";
+    if(b.indexOf("password")>-1 && (b.indexOf("least")>-1||b.indexOf("weak")>-1||b.indexOf("short")>-1)) return "Senha muito curta ou fraca. Use pelo menos 6 caracteres.";
+    if(b.indexOf("rate limit")>-1 || b.indexOf("too many")>-1) return "Muitas tentativas em pouco tempo. Espere alguns minutos e tente de novo.";
+    if(b.indexOf("invalid email")>-1 || b.indexOf("unable to validate email")>-1) return "Esse e-mail não parece válido. Confira a digitação.";
+    if(b.indexOf("failed to fetch")>-1 || b.indexOf("network")>-1) return "Não consegui falar com o banco do clube. Confira a internet e tente de novo.";
+    if(b.indexOf("nao esta aberta")>-1 || b.indexOf("não está aberta")>-1) return "A lista deste jogo não está aberta. Fala com o ADM ⚜️.";
+    if(b.indexOf("duplicate key")>-1 || b.indexOf("already exists")>-1) return "Você já está nessa lista — esse registro já existe.";
+    if(b.indexOf("row-level security")>-1 || b.indexOf("violates row-level")>-1) return "O banco recusou pelas regras de acesso. Se teu cadastro ainda não foi aprovado, é por isso — espera o ADM ⚜️ liberar.";
+    if(b.indexOf("check constraint")>-1) return "Algum campo ficou fora do combinado. Confira nome, telefone e emergência e tente de novo.";
+    return "Algo deu errado. O detalhe está logo abaixo — se travar aqui, manda um print pro ADM ⚜️.";
+  }
+  function erroMsg(error){ mostrarMsg("erro", traduzirErro(error), error && error.message); }
+
+  function mostrarTela(id){
+    ["tela-carregando","tela-acesso","tela-pendente","tela-completar"].forEach(function(t){
+      $(t).classList.toggle("active", t===id);
+    });
+    if(id){ $("app").hidden = true; $("bottom-nav").hidden = true; $("painel-adm-row").hidden = true; document.body.classList.add("nao-logado"); }
+  }
+  function irPara(view, scrollId){
+    viewAtual = view;
+    ["inicio","lista","times","adm","clube"].forEach(function(v){
+      $("view-"+v).classList.toggle("active", v===view);
+    });
+    document.querySelectorAll("#bottom-nav button").forEach(function(b){
+      if(b.getAttribute("data-view")===view) b.setAttribute("aria-current","page");
+      else b.removeAttribute("aria-current");
+    });
+    if(scrollId && $(scrollId)) $(scrollId).scrollIntoView({behavior:"smooth",block:"start"});
+    else window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  /* ---------- Dados ---------- */
+  function buscarJogoEAvisos(){
+    return Promise.all([
+      sb.from("jogos").select("*").gte("data", hojeSP()).neq("status","cancelado").order("data",{ascending:true}).limit(1),
+      sb.from("avisos").select("*").order("criado_em",{ascending:false}).limit(10)
+    ]).then(function(rs){
+      if(rs[0].error) throw rs[0].error;
+      jogo = (rs[0].data && rs[0].data[0]) || null;
+      avisos = (!rs[1].error && rs[1].data) || [];
+    });
+  }
+  function buscarLista(){
+    if(!jogo){ presencas=[]; pagamentos=[]; return Promise.resolve(); }
+    return Promise.all([
+      sb.from("presencas").select("*").eq("jogo_id", jogo.id).order("confirmado_em",{ascending:true}),
+      sb.from("perfis").select("id,nome,nivel,posicao,tipo,papel,status"),
+      sb.from("pagamentos").select("*").eq("status","pago")
+    ]).then(function(rs){
+      if(rs[0].error) throw rs[0].error;
+      presencas = rs[0].data || [];
+      perfisPorId = {};
+      ((rs[1].data)||[]).forEach(function(p){ perfisPorId[p.id]=p; });
+      pagamentos = (!rs[2].error && rs[2].data) || [];
+    });
+  }
+  function pagosDoJogo(){
+    var set = {};
+    if(!jogo) return set;
+    var mes = String(jogo.data).slice(0,7);
+    pagamentos.forEach(function(pg){
+      if(pg.jogo_id===jogo.id || (pg.mes_referencia && String(pg.mes_referencia).slice(0,7)===mes)) set[pg.perfil_id]=pg;
+    });
+    return set;
+  }
+  function confirmados(){ return presencas.filter(function(p){ return !p.espera; }); }
+  function espera(){ return presencas.filter(function(p){ return p.espera; }); }
+  function minhaPresenca(){ return presencas.filter(function(p){ return perfil && p.perfil_id===perfil.id; })[0] || null; }
+  function nomeDe(id){ var p=perfisPorId[id]; return p ? p.nome : "Jogador"; }
+
+  function renderAvisos(elId, limite){
+    var el = $(elId); if(!el) return;
+    el.innerHTML = avisos.slice(0, limite||10).map(function(a){
+      return '<div class="notice"><h3>'+esc(a.titulo)+'</h3><p>'+esc(a.texto)+'</p><p class="when">'+esc(fmtQuando(a.criado_em))+'</p></div>';
+    }).join("");
+  }
+  function htmlJogoPublico(){
+    if(jogo){
+      return '<p class="lead">Próximo baba: <strong>'+esc(fmtData(jogo.data))+'</strong>, às <strong>'+esc(fmtHora(jogo.hora))+'</strong>, na <strong>'+esc(jogo.local)+'</strong> — '+esc(jogo.vagas)+' vagas'+(jogo.status==="fechado" ? ' · <strong>lista fechada</strong>' : '')+'.</p>';
+    }
+    return '<p class="lead">O próximo baba é <strong>'+esc(fmtData(proximaSextaISO()))+'</strong>, às <strong>19h</strong>, na <strong>Praça do CRAS</strong>.</p><p class="muted">A lista dessa sexta ainda não foi aberta no site — o ADM ⚜️ abre por aqui. Faz teu cadastro que, depois de aprovado, você confirma presença direto na lista.</p>';
+  }
+  function renderPublico(){
+    $("publico-jogo").innerHTML = htmlJogoPublico();
+    $("publico-jogo-pill").textContent = jogo ? (jogo.status==="aberto" ? "Lista aberta" : "Lista fechada") : "Lista em breve";
+    $("hero-status").textContent = jogo ? (jogo.status==="aberto" ? "Lista aberta · "+fmtDataCurta(jogo.data) : "Lista fechada") : "Sexta · 19h";
+    var tem = avisos.length>0;
+    $("publico-avisos-card").hidden = !tem;
+    if(tem) renderAvisos("publico-avisos", 5);
+  }
+
+  /* ---------- Início / Lista ---------- */
+  function htmlAcaoPresenca(){
+    var minha = minhaPresenca();
+    if(!jogo){
+      var admBtn = ehAdm() ? '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="criar-jogo">⚜️ Criar o jogo de '+esc(fmtDataCurta(proximaSextaISO()))+' (sexta, 19h, 24 vagas)</button></div>' : '';
+      return '<div class="empty">A lista da próxima sexta (<strong>'+esc(fmtData(proximaSextaISO()))+'</strong>) ainda não foi aberta no site.'+(ehAdm() ? ' Como ADM, você pode criar o jogo agora:' : ' O ADM ⚜️ abre a lista por aqui — fica de olho nos avisos.')+'</div>'
+        +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
+        +'<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button></div>'
+        +'<p class="hint">Os botões liberam assim que a lista da sexta for aberta.</p>'+admBtn;
+    }
+    if(jogo.status!=="aberto"){
+      return '<div class="empty">🔒 A lista de <strong>'+esc(fmtData(jogo.data))+'</strong> está <strong>fechada</strong>.'+(minha ? ' Teu nome '+(minha.espera?'está na lista de espera.':'está confirmado ✅.') : ' Teu nome não está na lista.')+'</div>'
+        +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
+        +(minha
+          ? '<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
+          : '<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button>')
+        +'</div>';
+    }
+    if(minha && !minha.espera){
+      return '<div class="feedback show">✅ Presença confirmada pra '+esc(fmtData(jogo.data))+'! Chega 15 min antes pra montar a rede.</div>'
+        +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Presença já confirmada</button>'
+        +'<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
+        +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>';
+    }
+    if(minha && minha.espera){
+      var pos = espera().map(function(p){return p.perfil_id;}).indexOf(perfil.id)+1;
+      return '<div class="feedback show warn">⏳ Você está na lista de espera (posição '+pos+'). Se abrir vaga, o ADM ⚜️ te sobe pra lista.</div>'
+        +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>⏳ Na lista de espera</button>'
+        +'<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
+        +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>';
+    }
+    var cheia = confirmados().length >= jogo.vagas;
+    return '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="confirmar">'+(cheia ? '⏳ Entrar na lista de espera' : '✅ Confirmar presença')+'</button>'
+      +'<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button></div>'
+      + (cheia ? '<p class="hint">As '+esc(jogo.vagas)+' vagas encheram — quem confirmar agora entra na espera, por ordem de chegada.</p>' : '<p class="hint">Confirmou e não vai poder ir? Volta aqui e toca em <strong>Cancelar minha inscrição</strong>.</p>');
+  }
+  function htmlPagamento(){
+    var pagos = pagosDoJogo();
+    var status = !jogo
+      ? '<p class="hint" style="margin-top:16px">💰 Teu valor: <strong>'+reais(valorDe(perfil))+'</strong> '+(perfil.tipo==="mensalista"?"no mês":"na sexta")+'. A lista ainda não abriu, mas o botão de pagar já fica aqui.</p>'
+      : (pagos[perfil.id]
+          ? '<div class="feedback show" style="margin-top:16px">💰 Teu pagamento tá marcado como pago. Valeu!</div>'
+          : '<div class="feedback show warn" style="margin-top:16px">Teu pagamento de '+reais(valorDe(perfil))+' ainda não tá marcado. Paga no Pix e avisa o ADM ⚜️ pra marcar teu 💰.</div>');
+    return status
+      + '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="pagar-pix">💰 Pagar no Pix — '+reais(valorDe(perfil))+'</button></div>'
+      + '<p class="hint">'+(chavePix ? 'Toca no botão pra copiar a chave Pix protegida, paga no teu banco e avisa o ADM ⚜️.' : '🔒 A chave Pix ainda não foi cadastrada no site — o ADM ⚜️ salva ela no painel, protegida no banco. Por enquanto, pede a chave pra ele.')+'</p>';
+  }
+  function renderInicio(){
+    $("saudacao").textContent = "Fala, " + primeiroNome(perfil.nome) + "!";
+    $("inicio-pill").textContent = ehAdm() ? "⚜️ " + (perfil.papel==="master" ? "Master" : "ADM") : "Membro aprovado";
+    $("inicio-sub").textContent = "Você entrou no site do JAV como " + rotuloTipo(perfil.tipo).toLowerCase() + ". Bora garantir teu nome na lista da sexta?";
+    var conf = confirmados().length, vagas = jogo ? jogo.vagas : 24;
+    var pct = Math.min(100, Math.round(conf/vagas*100));
+    $("inicio-jogo").innerHTML =
+      '<div class="head-row"><h3 style="margin:0">Próximo jogo</h3><span class="pill '+(jogo && jogo.status==="aberto" ? "" : "amber")+'">'
+      + (jogo ? (jogo.status==="aberto" ? "Lista aberta" : "Lista fechada") : "Lista em breve") + '</span></div>'
+      + '<p class="lead" style="margin-top:8px"><strong>'+esc(fmtData(jogo ? jogo.data : proximaSextaISO()))+'</strong> · '+esc(fmtHora(jogo ? jogo.hora : "19:00"))+' · '+esc(jogo ? jogo.local : "Praça do CRAS")+' · baba intermediário</p>'
+      + '<div class="facts">'
+      +   '<div class="fact"><div class="k">Dia</div><div class="v">'+esc(fmtDataCurta(jogo ? jogo.data : proximaSextaISO()))+'</div></div>'
+      +   '<div class="fact"><div class="k">Horário</div><div class="v">'+esc(fmtHora(jogo ? jogo.hora : "19:00"))+'</div></div>'
+      +   '<div class="fact"><div class="k">Local</div><div class="v">'+esc(jogo ? jogo.local : "Praça do CRAS")+'</div></div>'
+      +   '<div class="fact"><div class="k">Teu valor</div><div class="v">'+reais(valorDe(perfil))+' <small>'+(perfil.tipo==="mensalista"?"no mês":"na sexta")+'</small></div></div>'
+      + '</div>'
+      + (jogo ? '<div class="spots"><div class="spots-row"><span class="big">'+conf+' de '+vagas+' vagas</span><span>'+(conf>=vagas ? "lista cheia · espera aberta" : (vagas-conf)+" vaga(s) sobrando")+'</span></div>'
+        + '<div class="bar" role="progressbar" aria-valuenow="'+conf+'" aria-valuemin="0" aria-valuemax="'+vagas+'" aria-label="Vagas preenchidas"><div style="width:'+pct+'%"></div></div></div>' : '')
+      + htmlAcaoPresenca();
+    $("hero-status").textContent = jogo ? (jogo.status==="aberto" ? "Lista aberta · "+fmtDataCurta(jogo.data) : "Lista fechada") : "Sexta · 19h";
+    var tem = avisos.length>0;
+    $("inicio-avisos-card").hidden = !tem;
+    if(tem) renderAvisos("inicio-avisos", 3);
+    $("inicio-pagamento").innerHTML = htmlPagamento();
+    $("meu-pagamento").innerHTML = htmlPagamento();
+  }
+  function linhaJogador(p, i, pagos){
+    var pf = perfisPorId[p.perfil_id] || {};
+    var syms = "";
+    if(pf.papel==="adm" || pf.papel==="master") syms += "⚜️ ";
+    if(!p.espera) syms += "✅ ";
+    if(pagos[p.perfil_id]) syms += "💰";
+    var admBtns = "";
+    if(ehAdm()){
+      if(p.espera && confirmados().length < (jogo?jogo.vagas:24))
+        admBtns += '<button class="btn btn-primary btn-sm" type="button" data-acao="promover" data-id="'+esc(p.id)+'">Subir pra lista</button>';
+      admBtns += '<button class="btn btn-ghost btn-sm" type="button" data-acao="remover-presenca" data-id="'+esc(p.id)+'">Tirar</button>';
+    }
+    return '<li class="'+(perfil && p.perfil_id===perfil.id ? "eu" : "")+'">'
+      + '<span class="pos-num">'+(i+1)+'</span>'
+      + '<span class="who"><span class="nome">'+esc(pf.nome || "Jogador")+(perfil && p.perfil_id===perfil.id ? " (você)" : "")+'</span>'
+      + '<span class="det" style="display:block">'+esc(rotuloNivel(pf.nivel))+' · '+esc(rotuloPosicao(pf.posicao))+' · '+esc(rotuloTipo(pf.tipo))+'</span></span>'
+      + (syms ? '<span class="syms">'+syms+'</span>' : '')
+      + (admBtns ? '<span class="mini">'+admBtns+'</span>' : '')
+      + '</li>';
+  }
+  function renderLista(){
+    var pagos = pagosDoJogo();
+    var busca = ($("lista-busca").value||"").trim().toLowerCase();
+    function filtra(lista){ return busca ? lista.filter(function(p){ return nomeDe(p.perfil_id).toLowerCase().indexOf(busca)>-1; }) : lista; }
+    var conf = confirmados(), esp = espera();
+    $("lista-pill").textContent = jogo ? conf.length+"/"+jogo.vagas+" confirmados" : "Sem jogo aberto";
+    $("lista-sub").textContent = jogo
+      ? fmtData(jogo.data)+" · "+fmtHora(jogo.hora)+" · "+jogo.local+" · baba intermediário"+(jogo.status!=="aberto" ? " · lista fechada 🔒" : "")
+      : "A lista da próxima sexta ("+fmtData(proximaSextaISO())+") ainda não foi aberta pelo ADM ⚜️.";
+    $("lista-acao").innerHTML = htmlAcaoPresenca();
+    $("confirmados-count").textContent = conf.length + (jogo ? " de "+jogo.vagas : "");
+    $("espera-count").textContent = esp.length ? esp.length+" aguardando" : "";
+    $("lista-confirmados").innerHTML = !jogo
+      ? '<div class="empty">Nenhum jogo criado ainda. '+(ehAdm() ? 'Cria o jogo da próxima sexta no botão acima ou na aba ADM ⚜️.' : 'Quando o ADM ⚜️ abrir a lista, os confirmados aparecem aqui.')+'</div>'
+      : (filtra(conf).length
+          ? '<ol class="roster">'+filtra(conf).map(function(p){ return linhaJogador(p, conf.indexOf(p), pagos); }).join("")+'</ol>'
+          : '<div class="empty">'+(busca ? 'Ninguém com esse nome nos confirmados.' : 'Ninguém confirmou ainda. Seja o primeiro a colocar o nome! 🏐')+'</div>');
+    $("lista-espera").innerHTML = filtra(esp).length
+      ? '<ol class="roster">'+filtra(esp).map(function(p){ return linhaJogador(p, esp.indexOf(p), pagos); }).join("")+'</ol>'
+        + (jogo && conf.length < jogo.vagas ? '<p class="hint">Abriu vaga na lista — o ADM ⚜️ sobe o primeiro da espera.</p>' : '')
+      : '<div class="empty">Ninguém na espera por enquanto. Quando as vagas encherem, quem confirmar entra aqui.</div>';
+    $("times-pill").textContent = conf.length+" confirmados";
+  }
+  function renderClube(){
+    var tem = avisos.length>0;
+    $("clube-avisos-card").hidden = !tem;
+    if(tem) renderAvisos("clube-avisos", 10);
+    $("meu-perfil").innerHTML =
+      '<div class="summary-row"><span class="k">Nome</span><span>'+esc(perfil.nome)+(ehAdm()?" ⚜️":"")+'</span></div>'
+      + '<div class="summary-row"><span class="k">E-mail do login</span><span>'+esc(usuario.email||"")+'</span></div>'
+      + '<div class="summary-row"><span class="k">Nível · Posição</span><span>'+esc(rotuloNivel(perfil.nivel))+' · '+esc(rotuloPosicao(perfil.posicao))+'</span></div>'
+      + '<div class="summary-row"><span class="k">Tipo</span><span>'+esc(rotuloTipo(perfil.tipo))+' ('+reais(valorDe(perfil))+(perfil.tipo==="mensalista"?" / mês":" / sexta")+')</span></div>'
+      + '<div class="summary-row"><span class="k">Status</span><span class="pill">Aprovado</span></div>';
+    $("perfil-nome").value = perfil.nome||"";
+    $("perfil-nivel").value = perfil.nivel||"intermediario";
+    $("perfil-posicao").value = perfil.posicao||"ainda nao sei";
+  }
+  function renderTimes(){
+    var adm = ehAdm();
+    $("btn-sortear").hidden = !adm;
+    $("btn-copiar-times").hidden = !adm;
+    $("formato-label").hidden = !adm;
+    $("formato-seg").hidden = !adm;
+    if(!adm) feedback("times-feedback","🎲 O sorteio dos times é feito só pelo ADM ⚜️ na quadra. Aqui você confere quem confirmou na lista.");
+  }
+  function renderTudo(){ renderInicio(); renderLista(); renderTimes(); renderClube(); if(ehAdm()) renderAdm(); }
+  function buscarLinkGrupo(){
+    if(!perfil || perfil.status!=="aprovado"){ linkGrupo = null; chavePix = null; return Promise.resolve(); }
+    return sb.from("configuracoes").select("chave,valor").in("chave",["link_grupo_whatsapp","chave_pix"])
+      .then(function(r){
+        var mapa = {};
+        ((!r.error && r.data) || []).forEach(function(row){ mapa[row.chave] = row.valor; });
+        linkGrupo = mapa["link_grupo_whatsapp"] || null;
+        chavePix = mapa["chave_pix"] || null;
+        var campo = $("link-grupo");
+        if(campo && document.activeElement!==campo) campo.value = linkGrupo || "";
+        var campoPix = $("chave-pix");
+        if(campoPix && document.activeElement!==campoPix) campoPix.value = chavePix || "";
+      })
+      .catch(function(){ linkGrupo = null; chavePix = null; });
+  }
+  function recarregarApp(){
+    return buscarJogoEAvisos().then(buscarLista).then(buscarLinkGrupo).then(function(){
+      renderTudo();
+      if(ehAdm()) return buscarAdm();
+    }).catch(erroMsg);
+  }
+
+  /* ---------- ADM ---------- */
+  function buscarAdm(){
+    return Promise.all([
+      sb.from("perfis").select("*").order("criado_em",{ascending:true}),
+      sb.from("contatos").select("*"),
+      sb.from("mensagens_adm").select("*").order("criado_em",{ascending:false}).limit(30),
+      sb.from("feedback").select("*").order("criado_em",{ascending:false}).limit(30)
+    ]).then(function(rs){
+      var todos = (!rs[0].error && rs[0].data) || [];
+      adm.pendentes = todos.filter(function(p){ return p.status==="pendente"; });
+      adm.bloqueados = todos.filter(function(p){ return p.status==="bloqueado"; });
+      adm.membros = todos.filter(function(p){ return p.status==="aprovado"; });
+      todos.forEach(function(p){ perfisPorId[p.id]=p; });
+      adm.contatos = {};
+      ((!rs[1].error && rs[1].data)||[]).forEach(function(c){ adm.contatos[c.perfil_id]=c; });
+      adm.mensagens = (!rs[2].error && rs[2].data) || [];
+      adm.feedback = (!rs[3].error && rs[3].data) || [];
+      renderAdm();
+    });
+  }
+  function detContato(id){
+    var c = adm.contatos[id];
+    return c ? '<span class="det" style="display:block">📱 '+esc(c.telefone)+' · Emergência: '+esc(c.emergencia_nome)+' ('+esc(c.emergencia_telefone)+')</span>' : '';
+  }
+  function renderAdm(){
+    if(!ehAdm()) return;
+    var conf = confirmados(), esp = espera(), pagos = pagosDoJogo();
+    var pagosConf = conf.filter(function(p){ return pagos[p.perfil_id]; });
+    var caixa = pagosConf.reduce(function(s,p){ return s + Number(pagos[p.perfil_id].valor||0); },0);
+    var esperado = conf.reduce(function(s,p){ return s + valorDe(perfisPorId[p.perfil_id]); },0);
+    $("adm-pill").textContent = jogo ? (jogo.status==="aberto" ? "Lista aberta" : "Lista fechada") : "Sem jogo";
+    $("adm-stats").innerHTML =
+      '<div class="fact"><div class="k">Confirmados</div><div class="v">'+conf.length+(jogo?' <small>de '+jogo.vagas+'</small>':'')+'</div></div>'
+      + '<div class="fact"><div class="k">Na espera</div><div class="v">'+esp.length+'</div></div>'
+      + '<div class="fact"><div class="k">Pagos 💰</div><div class="v">'+pagosConf.length+' <small>de '+conf.length+'</small></div></div>'
+      + '<div class="fact"><div class="k">Caixa</div><div class="v">'+reais(caixa)+' <small>de '+reais(esperado)+'</small></div></div>';
+    var prox = proximaSextaISO();
+    $("adm-jogo-acoes").innerHTML = '<div class="btn-row">'
+      + (!jogo || jogo.data!==prox ? '<button class="btn btn-primary" type="button" data-acao="criar-jogo">⚜️ Criar jogo de '+esc(fmtDataCurta(prox))+' (sexta 19h · 24 vagas)</button>' : '')
+      + (jogo && jogo.status==="aberto" ? '<button class="btn btn-navy" type="button" data-acao="fechar-lista">🔒 Fechar a lista</button>' : '')
+      + (jogo && jogo.status==="fechado" ? '<button class="btn btn-primary" type="button" data-acao="reabrir-lista">🔓 Reabrir a lista</button>' : '')
+      + '<button class="btn btn-ghost" type="button" data-acao="atualizar-adm">🔄 Atualizar painel</button></div>'
+      + (jogo ? '<p class="hint">Jogo atual: '+esc(fmtData(jogo.data))+' · '+esc(fmtHora(jogo.hora))+' · '+esc(jogo.local)+' · '+esc(jogo.vagas)+' vagas.</p>'
+              : '<p class="hint">Nenhum jogo criado ainda — cria o da próxima sexta pra lista abrir pra galera.</p>');
+    $("pend-count").textContent = adm.pendentes.length ? adm.pendentes.length+" esperando" : "";
+    $("adm-pendentes").innerHTML = adm.pendentes.length ? adm.pendentes.map(function(p){
+      return '<div class="adm-row"><span class="who"><span class="nome">'+esc(p.nome)+'</span>'
+        + '<span class="det" style="display:block">'+esc(rotuloNivel(p.nivel))+' · '+esc(rotuloPosicao(p.posicao))+' · pediu em '+esc(fmtQuando(p.criado_em))+'</span>'
+        + detContato(p.id) + '</span>'
+        + '<span class="acts"><button class="btn btn-primary btn-sm" type="button" data-acao="aprovar" data-id="'+esc(p.id)+'">✅ Aprovar</button>'
+        + '<button class="btn btn-danger btn-sm" type="button" data-acao="recusar" data-id="'+esc(p.id)+'">Recusar</button></span></div>';
+    }).join("") : '<div class="empty">Nenhum cadastro esperando aprovação. 🎉</div>';
+    $("adm-bloqueados").innerHTML = adm.bloqueados.length
+      ? '<h3 style="margin-top:20px">Recusados / bloqueados</h3>' + adm.bloqueados.map(function(p){
+          return '<div class="adm-row"><span class="who"><span class="nome">'+esc(p.nome)+'</span>'
+            + '<span class="det" style="display:block">'+esc(rotuloNivel(p.nivel))+' · '+esc(rotuloPosicao(p.posicao))+'</span></span>'
+            + '<span class="acts"><button class="btn btn-ghost btn-sm" type="button" data-acao="aprovar" data-id="'+esc(p.id)+'">Aprovar mesmo assim</button></span></div>';
+        }).join("")
+      : '';
+    var falta = conf.filter(function(p){ return !pagos[p.perfil_id]; });
+    $("adm-caixa").innerHTML = jogo
+      ? '<p class="lead">Caixa da sexta: <strong>'+reais(caixa)+'</strong> de '+reais(esperado)+' esperados · '+pagosConf.length+' pago(s), '+falta.length+' faltando.</p>'
+        + (falta.length ? '<p class="muted"><strong>Falta pagar:</strong> '+falta.map(function(p){ return esc(nomeDe(p.perfil_id))+" ("+reais(valorDe(perfisPorId[p.perfil_id]))+")"; }).join(", ")+'</p>'
+                        : (conf.length ? '<p class="muted">Todo mundo confirmado já pagou. 💰🎉</p>' : '<p class="muted">Ninguém confirmou ainda.</p>'))
+      : '<p class="muted">Cria o jogo da sexta pra acompanhar o caixa.</p>';
+    var todosLista = conf.concat(esp);
+    $("adm-pagamentos").innerHTML = !jogo ? '<div class="empty">Sem jogo aberto, sem pagamentos pra marcar.</div>'
+      : (todosLista.length ? todosLista.map(function(p){
+          var pf = perfisPorId[p.perfil_id]||{}, pg = pagos[p.perfil_id];
+          return '<div class="adm-row"><span class="who"><span class="nome">'+esc(pf.nome||"Jogador")+(pg?" 💰":"")+'</span>'
+            + '<span class="det" style="display:block">'+esc(rotuloTipo(pf.tipo))+' · '+reais(valorDe(pf))+(p.espera?" · lista de espera":"")+(pg?" · pago":" · falta pagar")+'</span></span>'
+            + '<span class="acts">'+(pg
+                ? '<button class="btn btn-ghost btn-sm" type="button" data-acao="desmarcar-pago" data-id="'+esc(pg.id)+'">Desfazer 💰</button>'
+                : '<button class="btn btn-primary btn-sm" type="button" data-acao="marcar-pago" data-id="'+esc(p.perfil_id)+'">Marcar pago 💰</button>')
+            + '</span></div>';
+        }).join("") : '<div class="empty">Ninguém na lista ainda.</div>');
+    var abertas = adm.mensagens.filter(function(m){ return m.status==="aberta"; });
+    $("adm-msg-count").textContent = abertas.length ? abertas.length+" aberta(s)" : "";
+    $("adm-mensagens").innerHTML = adm.mensagens.length ? adm.mensagens.map(function(m){
+      return '<div class="msg-item"><div class="head-row"><h3 style="margin:0">'+esc(nomeDe(m.perfil_id))+' · '+esc(m.assunto)+'</h3>'
+        + '<span class="pill '+(m.status==="aberta"?"amber":"blue")+'">'+esc(m.status)+'</span></div>'
+        + '<p style="margin-top:8px">'+esc(m.texto)+'</p><p class="when muted small">'+esc(fmtQuando(m.criado_em))+'</p>'
+        + (m.resposta ? '<div class="resposta">⚜️ '+esc(m.resposta)+'</div>' : '')
+        + '<label class="field" for="resp-'+esc(m.id)+'">Responder</label>'
+        + '<textarea id="resp-'+esc(m.id)+'" placeholder="Resposta do ADM…">'+esc(m.resposta||"")+'</textarea>'
+        + '<div class="btn-row"><button class="btn btn-navy btn-sm" type="button" data-acao="responder" data-id="'+esc(m.id)+'">Enviar resposta</button></div></div>';
+    }).join("") : '<div class="empty">Nenhuma mensagem da galera por aqui ainda.</div>';
+    $("adm-feedback-list").innerHTML = adm.feedback.length ? adm.feedback.map(function(f){
+      return '<div class="notice"><h3>'+esc(nomeDe(f.perfil_id))+' · '+'★'.repeat(f.estrelas||0)+'☆'.repeat(5-(f.estrelas||0))+'</h3>'
+        + (f.texto ? '<p>'+esc(f.texto)+'</p>' : '') + '<p class="when">'+esc(fmtQuando(f.criado_em))+'</p></div>';
+    }).join("") : '<div class="empty">Nenhuma opinião recebida ainda.</div>';
+    $("adm-membros").innerHTML = adm.membros.length ? adm.membros.map(function(p){
+      return '<div class="adm-row"><span class="who"><span class="nome">'+esc(p.nome)+((p.papel==="adm"||p.papel==="master")?" ⚜️":"")+'</span>'
+        + '<span class="det" style="display:block">'+esc(rotuloNivel(p.nivel))+' · '+esc(rotuloPosicao(p.posicao))+' · '+esc(rotuloTipo(p.tipo))+(p.papel!=="membro"?' · '+esc(p.papel):'')+'</span></span>'
+        + '<span class="acts"><button class="btn btn-ghost btn-sm" type="button" data-acao="trocar-tipo" data-id="'+esc(p.id)+'">Virar '+(p.tipo==="mensalista"?"avulso":"mensalista")+'</button></span></div>';
+    }).join("") : '<div class="empty">Nenhum membro aprovado ainda.</div>';
+  }
+
+  /* ---------- Ações (presença, ADM) ---------- */
+  function comBotao(btn, texto, fn){
+    if(btn){ btn.disabled = true; var antes = btn.textContent; btn.textContent = texto; }
+    return fn().catch(erroMsg).then(function(){ if(btn && document.body.contains(btn)){ btn.disabled=false; btn.textContent=antes; } });
+  }
+  document.addEventListener("click", function(ev){
+    var go = ev.target.closest("[data-go]");
+    if(go){ irPara(go.getAttribute("data-go"), go.getAttribute("data-scroll")); return; }
+    var wa = ev.target.closest("[data-wa]");
+    if(wa){
+      if(!perfil || perfil.status!=="aprovado"){ toast("🔒 O link do grupo só libera pra membro aprovado."); return; }
+      if(!linkGrupo){ toast("O ADM ⚜️ ainda não salvou o link do grupo no site. 🔗"); return; }
+      window.open(linkGrupo, "_blank", "noopener");
+      return;
+    }
+    var btn = ev.target.closest("[data-acao]");
+    if(!btn) return;
+    var acao = btn.getAttribute("data-acao"), id = btn.getAttribute("data-id");
+    limparMsg();
+    if(acao==="confirmar"){
+      comBotao(btn,"Confirmando…",function(){
+        return sb.from("presencas").insert({jogo_id:jogo.id, perfil_id:perfil.id}).then(function(r){
+          if(r.error) throw r.error;
+          return buscarLista().then(function(){
+            renderTudo();
+            var m = minhaPresenca();
+            toast(m && m.espera ? "Você entrou na lista de espera ⏳" : "Presença confirmada! ✅ Te vejo sexta, "+primeiroNome(perfil.nome)+".");
+          });
+        });
+      });
+    }
+    else if(acao==="retirar"){
+      comBotao(btn,"Tirando…",function(){
+        return sb.from("presencas").delete().eq("jogo_id",jogo.id).eq("perfil_id",perfil.id).then(function(r){
+          if(r.error) throw r.error;
+          return buscarLista().then(function(){ renderTudo(); toast("Nome tirado da lista. Quando der, volta! 🏐"); });
+        });
+      });
+    }
+    else if(acao==="pagar-pix"){
+      if(!chavePix){ toast("🔒 A chave Pix ainda não foi cadastrada — pede pro ADM ⚜️ salvar no painel."); return; }
+      var copiado = function(){ toast("Chave Pix copiada! 💰 Paga "+reais(valorDe(perfil))+" no teu banco e avisa o ADM ⚜️."); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(chavePix).then(copiado).catch(function(){ window.prompt("Copia a chave Pix do JAV:", chavePix); });
+      } else {
+        window.prompt("Copia a chave Pix do JAV:", chavePix);
+      }
+    }
+    else if(acao==="criar-jogo"){
+      comBotao(btn,"Criando jogo…",function(){
+        return sb.from("jogos").insert({data:proximaSextaISO(), hora:"19:00", local:"Praça do CRAS", vagas:24, status:"aberto", criado_por:perfil.id})
+          .then(function(r){ if(r.error) throw r.error; return recarregarApp().then(function(){ toast("Jogo criado e lista aberta! 🏐"); }); });
+      });
+    }
+    else if(acao==="fechar-lista" || acao==="reabrir-lista"){
+      comBotao(btn,"Salvando…",function(){
+        return sb.from("jogos").update({status: acao==="fechar-lista" ? "fechado" : "aberto"}).eq("id",jogo.id)
+          .then(function(r){ if(r.error) throw r.error; return recarregarApp().then(function(){ toast(acao==="fechar-lista" ? "Lista fechada 🔒" : "Lista reaberta 🔓"); }); });
+      });
+    }
+    else if(acao==="aprovar" || acao==="recusar"){
+      comBotao(btn,"Salvando…",function(){
+        return sb.from("perfis").update({status: acao==="aprovar" ? "aprovado" : "bloqueado"}).eq("id",id)
+          .then(function(r){ if(r.error) throw r.error; return recarregarApp().then(function(){ toast(acao==="aprovar" ? "Cadastro aprovado! ✅" : "Cadastro recusado."); }); });
+      });
+    }
+    else if(acao==="marcar-pago"){
+      var pf = perfisPorId[id];
+      comBotao(btn,"Marcando…",function(){
+        return sb.from("pagamentos").insert({perfil_id:id, jogo_id:jogo.id, valor:valorDe(pf), forma:"pix", status:"pago", pago_em:new Date().toISOString()})
+          .then(function(r){ if(r.error) throw r.error; return buscarLista().then(function(){ renderTudo(); toast("💰 Pago marcado pra "+nomeDe(id)+"."); }); });
+      });
+    }
+    else if(acao==="desmarcar-pago"){
+      comBotao(btn,"Desfazendo…",function(){
+        return sb.from("pagamentos").delete().eq("id",id)
+          .then(function(r){ if(r.error) throw r.error; return buscarLista().then(function(){ renderTudo(); toast("💰 desmarcado."); }); });
+      });
+    }
+    else if(acao==="promover"){
+      comBotao(btn,"Subindo…",function(){
+        return sb.from("presencas").update({espera:false}).eq("id",id)
+          .then(function(r){ if(r.error) throw r.error; return buscarLista().then(function(){ renderTudo(); toast("Jogador subiu pra lista ✅"); }); });
+      });
+    }
+    else if(acao==="remover-presenca"){
+      comBotao(btn,"Tirando…",function(){
+        return sb.from("presencas").delete().eq("id",id)
+          .then(function(r){ if(r.error) throw r.error; return buscarLista().then(function(){ renderTudo(); toast("Nome tirado da lista."); }); });
+      });
+    }
+    else if(acao==="trocar-tipo"){
+      var atual = perfisPorId[id];
+      comBotao(btn,"Salvando…",function(){
+        return sb.from("perfis").update({tipo: atual.tipo==="mensalista" ? "avulso" : "mensalista"}).eq("id",id)
+          .then(function(r){ if(r.error) throw r.error; return recarregarApp().then(function(){ toast("Tipo atualizado."); }); });
+      });
+    }
+    else if(acao==="responder"){
+      var texto = ($("resp-"+id).value||"").trim();
+      if(!texto){ toast("Escreve a resposta primeiro."); return; }
+      comBotao(btn,"Enviando…",function(){
+        return sb.from("mensagens_adm").update({resposta:texto, status:"respondida"}).eq("id",id)
+          .then(function(r){ if(r.error) throw r.error; return buscarAdm().then(function(){ toast("Resposta enviada 💬"); }); });
+      });
+    }
+    else if(acao==="atualizar-adm"){ comBotao(btn,"Atualizando…",function(){ return recarregarApp(); }); }
+  });
+  document.querySelectorAll("#bottom-nav button").forEach(function(b){
+    b.addEventListener("click", function(){ irPara(b.getAttribute("data-view")); });
+  });
+  $("lista-busca").addEventListener("input", renderLista);
+  $("btn-atualizar-lista").addEventListener("click", function(){
+    var btn=this; comBotao(btn,"Atualizando…",function(){ return recarregarApp().then(function(){ toast("Lista atualizada 🔄"); }); });
+  });
+
+  /* ---------- Copiar p/ WhatsApp ---------- */
+  function copiar(texto, feedbackId){
+    function ok(){ feedback(feedbackId, "Copiado! Cola lá no grupo do WhatsApp 📋"); toast("Copiado pra área de transferência 📋"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(ok).catch(function(){ copiarManual(texto, ok); });
+    } else copiarManual(texto, ok);
+  }
+  function copiarManual(texto, ok){
+    var ta=document.createElement("textarea"); ta.value=texto; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); ok(); } catch(e){ toast("Não consegui copiar — seleciona e copia na mão."); }
+    document.body.removeChild(ta);
+  }
+  function textoLista(){
+    var pagos = pagosDoJogo();
+    var linhas = ["🏐 *JAV — Jardim Acácia Vôlei*",
+      "📅 "+fmtData(jogo?jogo.data:proximaSextaISO())+" · "+fmtHora(jogo?jogo.hora:"19:00")+" · "+(jogo?jogo.local:"Praça do CRAS"),
+      ""];
+    var conf = confirmados(), esp = espera();
+    linhas.push("*Confirmados ("+conf.length+"/"+(jogo?jogo.vagas:24)+")*");
+    conf.forEach(function(p,i){
+      var pf=perfisPorId[p.perfil_id]||{};
+      linhas.push((i+1)+". "+(pf.nome||"Jogador")+((pf.papel==="adm"||pf.papel==="master")?" ⚜️":"")+" ✅"+(pagos[p.perfil_id]?" 💰":""));
+    });
+    if(esp.length){
+      linhas.push("", "*Lista de espera*");
+      esp.forEach(function(p,i){ linhas.push((i+1)+". "+nomeDe(p.perfil_id)); });
+    }
+    linhas.push("", "💰 = já pagou · R$ 3 avulso / R$ 10 mensal no Pix");
+    return linhas.join("\n");
+  }
+  $("btn-copiar-lista").addEventListener("click", function(){
+    if(!jogo){ feedback("lista-feedback","Ainda não tem jogo aberto pra copiar a lista.",true); return; }
+    copiar(textoLista(), "lista-feedback");
+  });
+  $("btn-copiar-cobranca").addEventListener("click", function(){
+    var pagos = pagosDoJogo();
+    var falta = confirmados().filter(function(p){ return !pagos[p.perfil_id]; });
+    if(!jogo || !falta.length){ feedback("adm-feedback", jogo ? "Ninguém confirmado tá devendo. 💰🎉" : "Sem jogo aberto, sem cobrança.", true); return; }
+    var linhas = ["💰 *JAV — falta pagar a sexta ("+fmtDataCurta(jogo.data)+")*", ""];
+    falta.forEach(function(p){ linhas.push("• "+nomeDe(p.perfil_id)+" — "+reais(valorDe(perfisPorId[p.perfil_id]))); });
+    linhas.push("", "Paga no Pix e avisa o ADM pra marcar teu 💰. Valeu, galera! 🏐");
+    copiar(linhas.join("\n"), "adm-feedback");
+  });
+
+  /* ---------- Times ---------- */
+  document.querySelectorAll("#formato-seg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      formatoTimes = +b.getAttribute("data-times");
+      document.querySelectorAll("#formato-seg button").forEach(function(x){
+        x.setAttribute("aria-pressed", x===b ? "true" : "false");
+      });
+    });
+  });
+  function pesoNivel(n){ return {iniciante:1,intermediario:2,avancado:3}[n]||2; }
+  $("btn-sortear").addEventListener("click", function(){
+    if(!ehAdm()){ feedback("times-feedback","Só o ADM ⚜️ pode sortear os times.",true); return; }
+    var conf = confirmados();
+    if(conf.length < formatoTimes){
+      feedback("times-feedback","Só tem "+conf.length+" confirmado(s) — precisa de pelo menos "+formatoTimes+" pra montar "+formatoTimes+" times. Confirma presença na lista primeiro!",true);
+      return;
+    }
+    var jogadores = conf.map(function(p){
+      var pf = perfisPorId[p.perfil_id]||{};
+      return { nome: pf.nome||"Jogador", nivel: pf.nivel, peso: pesoNivel(pf.nivel), papel: pf.papel };
+    });
+    // embaralha dentro do mesmo nível, depois ordena do mais forte pro mais fraco
+    jogadores.sort(function(){ return Math.random()-0.5; });
+    jogadores.sort(function(a,b){ return b.peso-a.peso; });
+    var times = [];
+    for(var i=0;i<formatoTimes;i++) times.push([]);
+    jogadores.forEach(function(jog, idx){
+      var rodada = Math.floor(idx/formatoTimes), pos = idx%formatoTimes;
+      var destino = (rodada%2===0) ? pos : (formatoTimes-1-pos); // serpente: equilibra
+      times[destino].push(jog);
+    });
+    timesSorteados = times;
+    $("btn-copiar-times").disabled = false;
+    $("times-resultado").innerHTML = '<div class="teams-grid">' + times.map(function(time, ti){
+      var soma = time.reduce(function(s,j){ return s+j.peso; },0);
+      return '<div class="team"><h3>Time '+(ti+1)+' <span class="pill blue">força '+soma+'</span></h3><ul>'
+        + time.map(function(j, ji){
+            return '<li><span>'+(ji===0?"⭐ ":"")+esc(j.nome)+((j.papel==="adm"||j.papel==="master")?" ⚜️":"")+'</span><small>'+esc(rotuloNivel(j.nivel))+'</small></li>';
+          }).join("")
+        + '</ul></div>';
+    }).join("") + '</div>';
+    feedback("times-feedback","Times sorteados! Não gostou? Toca em Sortear de novo 🎲");
+  });
+  $("btn-copiar-times").addEventListener("click", function(){
+    if(!timesSorteados) return;
+    var linhas = ["🎲 *JAV — times da sexta ("+fmtDataCurta(jogo?jogo.data:proximaSextaISO())+")*", ""];
+    timesSorteados.forEach(function(time, ti){
+      linhas.push("*Time "+(ti+1)+"*");
+      time.forEach(function(j, ji){ linhas.push((ji===0?"⭐ ":"• ")+j.nome); });
+      linhas.push("");
+    });
+    linhas.push("⭐ = capitão · Chegar 15 min antes! 🏐");
+    copiar(linhas.join("\n"), "times-feedback");
+  });
+
+  /* ---------- Clube: feedback, mensagem, perfil ---------- */
+  document.querySelectorAll("#stars button").forEach(function(b){
+    b.addEventListener("click", function(){
+      notaFeedback = +b.getAttribute("data-star");
+      document.querySelectorAll("#stars button").forEach(function(x){
+        x.classList.toggle("on", +x.getAttribute("data-star") <= notaFeedback);
+      });
+    });
+  });
+  $("form-feedback").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    if(!notaFeedback){ feedback("feedback-feedback","Toca nas estrelas pra dar tua nota primeiro ⭐",true); return; }
+    var btn=$("btn-feedback");
+    comBotao(btn,"Enviando…",function(){
+      return sb.from("feedback").insert({perfil_id:perfil.id, jogo_id:jogo?jogo.id:null, estrelas:notaFeedback, texto:$("feedback-texto").value.trim()||null})
+        .then(function(r){
+          if(r.error) throw r.error;
+          $("feedback-texto").value=""; notaFeedback=0;
+          document.querySelectorAll("#stars button").forEach(function(x){ x.classList.remove("on"); });
+          feedback("feedback-feedback","Opinião enviada! Valeu por ajudar a melhorar o baba ⭐");
+          if(ehAdm()) return buscarAdm();
+        });
+    });
+  });
+  function buscarMinhasMensagens(){
+    return sb.from("mensagens_adm").select("*").eq("perfil_id",perfil.id).order("criado_em",{ascending:false}).limit(10)
+      .then(function(r){
+        var lista = (!r.error && r.data) || [];
+        $("minhas-mensagens").innerHTML = lista.length
+          ? '<h3 style="margin-top:22px">Minhas mensagens</h3>' + lista.map(function(m){
+              return '<div class="msg-item"><div class="head-row"><h3 style="margin:0">'+esc(m.assunto)+'</h3>'
+                + '<span class="pill '+(m.status==="aberta"?"amber":"blue")+'">'+esc(m.status)+'</span></div>'
+                + '<p style="margin-top:8px">'+esc(m.texto)+'</p><p class="when muted small">'+esc(fmtQuando(m.criado_em))+'</p>'
+                + (m.resposta ? '<div class="resposta">⚜️ ADM: '+esc(m.resposta)+'</div>' : '<p class="hint">Aguardando resposta do ADM…</p>')
+                + '</div>';
+            }).join("")
+          : '';
+      });
+  }
+  $("form-mensagem").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    var btn=$("btn-mensagem");
+    comBotao(btn,"Enviando…",function(){
+      return sb.from("mensagens_adm").insert({perfil_id:perfil.id, assunto:$("mensagem-assunto").value, texto:$("mensagem-texto").value.trim()})
+        .then(function(r){
+          if(r.error) throw r.error;
+          $("mensagem-texto").value="";
+          feedback("mensagem-feedback","Mensagem enviada pro ADM ⚜️ A resposta aparece aqui embaixo.");
+          return buscarMinhasMensagens().then(function(){ if(ehAdm()) return buscarAdm(); });
+        });
+    });
+  });
+  $("form-perfil").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    var btn=$("btn-perfil");
+    comBotao(btn,"Salvando…",function(){
+      return sb.from("perfis").update({nome:$("perfil-nome").value.trim(), nivel:$("perfil-nivel").value, posicao:$("perfil-posicao").value}).eq("id",perfil.id)
+        .select().single()
+        .then(function(r){
+          if(r.error) throw r.error;
+          perfil = r.data; renderTudo();
+          feedback("perfil-feedback","Perfil salvo! ✅");
+        });
+    });
+  });
+  $("form-link-grupo").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    var valor = $("link-grupo").value.trim();
+    if(!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+$/.test(valor)){
+      feedback("link-grupo-feedback", "Esse link não parece um convite de grupo do WhatsApp. Confere e cola de novo. 🔗", true);
+      return;
+    }
+    var btn=$("btn-link-grupo");
+    comBotao(btn,"Salvando…",function(){
+      return sb.from("configuracoes")
+        .upsert({chave:"link_grupo_whatsapp", valor:valor, atualizado_em:new Date().toISOString()}, {onConflict:"chave"})
+        .then(function(r){
+          if(r.error) throw r.error;
+          linkGrupo = valor;
+          feedback("link-grupo-feedback", "Link salvo e protegido! 🔒 Só membro aprovado abre o grupo por aqui.");
+          toast("Link do grupo salvo 🔒");
+        });
+    });
+  });
+  $("form-chave-pix").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    var valor = $("chave-pix").value.trim();
+    if(valor.length < 5){
+      feedback("chave-pix-feedback", "Essa chave parece curta demais. Confere e cola de novo. 🔑", true);
+      return;
+    }
+    var btn=$("btn-chave-pix");
+    comBotao(btn,"Salvando…",function(){
+      return sb.from("configuracoes")
+        .upsert({chave:"chave_pix", valor:valor, atualizado_em:new Date().toISOString()}, {onConflict:"chave"})
+        .then(function(r){
+          if(r.error) throw r.error;
+          chavePix = valor;
+          feedback("chave-pix-feedback", "Chave salva e protegida! 🔒 Só membro aprovado vê o botão Pagar no Pix.");
+          toast("Chave Pix salva 🔒");
+          renderTudo();
+        });
+    });
+  });
+  $("form-aviso").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    var btn=$("btn-aviso");
+    comBotao(btn,"Publicando…",function(){
+      return sb.from("avisos").insert({titulo:$("aviso-titulo").value.trim(), texto:$("aviso-texto").value.trim(), autor_id:perfil.id})
+        .then(function(r){
+          if(r.error) throw r.error;
+          $("aviso-titulo").value=""; $("aviso-texto").value="";
+          return recarregarApp().then(function(){ feedback("adm-feedback","Aviso publicado pra galera 📣"); });
+        });
+    });
+  });
+
+
+  function mascaraTelefone(el){ el.addEventListener("input",function(){ var v=el.value.replace(/\D/g,"").slice(0,11); if(v.length>6) v="("+v.slice(0,2)+") "+v.slice(2,7)+"-"+v.slice(7); else if(v.length>2) v="("+v.slice(0,2)+") "+v.slice(2); else if(v.length>0) v="("+v; el.value=v; }); }
+  ["cad-telefone","cad-emergencia-telefone","comp-telefone","comp-emergencia-telefone"].forEach(function(id){ var el=$(id); if(el) mascaraTelefone(el); });
+  function emailValido(v){ return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.trim()); }
+  /* ---------- Entrada: login, cadastro, sair ---------- */
+  function trocarAba(qual){
+    var cadastro = qual==="cadastro";
+    $("aba-cadastro").setAttribute("aria-selected", cadastro?"true":"false");
+    $("aba-entrar").setAttribute("aria-selected", cadastro?"false":"true");
+    $("form-cadastro").hidden = !cadastro;
+    $("form-entrar").hidden = cadastro;
+  }
+  $("aba-entrar").addEventListener("click", function(){ trocarAba("entrar"); });
+  $("aba-cadastro").addEventListener("click", function(){ trocarAba("cadastro"); });
+  document.querySelectorAll("[data-pw]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var input = $(b.getAttribute("data-pw"));
+      var mostrar = input.type==="password";
+      input.type = mostrar ? "text" : "password";
+      b.textContent = mostrar ? "Ocultar" : "Mostrar";
+    });
+  });
+  function lerDados(prefixo){
+    return {
+      nome: $(prefixo+"nome").value.trim(),
+      nivel: $(prefixo+"nivel").value,
+      posicao: $(prefixo+"posicao").value,
+      telefone: $(prefixo+"telefone").value.trim(),
+      emergencia_nome: $(prefixo+"emergencia-nome").value.trim(),
+      emergencia_telefone: $(prefixo+"emergencia-telefone").value.trim()
+    };
+  }
+  function gravarPerfilEContato(user, dados){
+    return sb.from("perfis").select("*").eq("id",user.id).maybeSingle().then(function(r){
+      if(r.error) throw r.error;
+      if(r.data) return r.data;
+      return sb.from("perfis").insert({id:user.id, nome:dados.nome, nivel:dados.nivel, posicao:dados.posicao})
+        .select().single().then(function(r2){ if(r2.error) throw r2.error; return r2.data; });
+    }).then(function(pf){
+      return sb.from("contatos").select("perfil_id").eq("perfil_id",user.id).maybeSingle().then(function(r){
+        if(r.error) throw r.error;
+        if(r.data) return pf;
+        return sb.from("contatos").insert({perfil_id:user.id, telefone:dados.telefone,
+          emergencia_nome:dados.emergencia_nome, emergencia_telefone:dados.emergencia_telefone})
+          .then(function(r2){ if(r2.error) throw r2.error; return pf; });
+      });
+    });
+  }
+  function mostrarPendente(){
+    mostrarTela("tela-pendente");
+    var bloqueado = perfil.status==="bloqueado";
+    $("pendente-titulo").textContent = bloqueado ? "Cadastro não liberado" : "Cadastro aguardando aprovação";
+    $("pendente-pill").textContent = bloqueado ? "Bloqueado" : "Pendente";
+    $("pendente-pill").className = "pill " + (bloqueado ? "red" : "amber");
+    $("pendente-texto").textContent = bloqueado
+      ? "Teu cadastro não foi liberado pela administração. Fala com o ADM ⚜️ no grupo pra entender e resolver."
+      : "Fala, "+primeiroNome(perfil.nome)+"! Teu cadastro chegou. Agora o ADM ⚜️ precisa aprovar pra liberar a lista da sexta, os times e o resto do site.";
+    $("pendente-perfil").innerHTML =
+      '<div class="summary-row"><span class="k">Nome</span><span>'+esc(perfil.nome)+'</span></div>'
+      + '<div class="summary-row"><span class="k">E-mail do login</span><span>'+esc(usuario.email||"")+'</span></div>'
+      + '<div class="summary-row"><span class="k">Nível · Posição</span><span>'+esc(rotuloNivel(perfil.nivel))+' · '+esc(rotuloPosicao(perfil.posicao))+'</span></div>'
+      + '<div class="summary-row"><span class="k">Status</span><span class="pill '+(bloqueado?"red":"amber")+'">'+esc(perfil.status)+'</span></div>';
+    $("hero-status").textContent = bloqueado ? "Cadastro não liberado" : "Aguardando aprovação";
+  }
+  function entrarNoSite(){
+    mostrarTela(null);
+    $("app").hidden = false; document.body.classList.remove("nao-logado");
+    $("bottom-nav").hidden = false;
+    $("nav-adm").hidden = !ehAdm();
+    $("painel-adm-row").hidden = !ehAdm();
+    irPara("inicio");
+    return recarregarApp().then(buscarMinhasMensagens);
+  }
+  function aposLogin(user){
+    usuario = user;
+    return sb.from("perfis").select("*").eq("id",user.id).maybeSingle().then(function(r){
+      if(r.error) throw r.error;
+      perfil = r.data;
+      if(!perfil){ mostrarTela("tela-completar"); $("hero-status").textContent="Completar cadastro"; return; }
+      if(perfil.status!=="aprovado"){ mostrarPendente(); return; }
+      return entrarNoSite().then(function(){
+        toast("Você entrou no site do JAV! 🏐 Fala, "+primeiroNome(perfil.nome)+".");
+      });
+    }).catch(function(error){
+      mostrarTela("tela-acesso"); erroMsg(error);
+    });
+  }
+  $("form-entrar").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    if(!sb){ mostrarMsg("erro","A ligação com o banco não carregou. Recarrega a página e tenta de novo."); return; }
+    var btn=$("btn-entrar");
+    comBotao(btn,"Entrando…",function(){
+      return sb.auth.signInWithPassword({email:$("entrar-email").value.trim(), password:$("entrar-senha").value})
+        .then(function(r){
+          if(r.error) throw r.error;
+          mostrarTela("tela-carregando");
+          return aposLogin(r.data.user);
+        });
+    });
+  });
+  $("form-cadastro").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    if(!sb){ mostrarMsg("erro","A ligação com o banco não carregou. Recarrega a página e tenta de novo."); return; }
+    var dados = lerDados("cad-");
+    var email = $("cad-email").value.trim();
+    var btn=$("btn-cadastrar");
+    comBotao(btn,"Criando tua conta…",function(){
+      return sb.auth.signUp({email:email, password:$("cad-senha").value}).then(function(r){
+        if(r.error) throw r.error;
+        if(r.data.session && r.data.user){
+          return gravarPerfilEContato(r.data.user, dados).then(function(){
+            mostrarTela("tela-carregando");
+            return aposLogin(r.data.user).then(function(){
+              mostrarMsg("ok","Conta criada, "+primeiroNome(dados.nome)+"! Teu cadastro foi pra aprovação do ADM ⚜️ Assim que ele liberar, o site abre inteiro pra você.");
+            });
+          });
+        }
+        $("entrar-email").value = email;
+        trocarAba("entrar");
+        mostrarMsg("aviso","Conta criada! Falta confirmar o e-mail: abre a caixa de entrada de "+email+", toca no link de confirmação e depois entra pela aba Entrar pra completar teu cadastro.");
+      });
+    });
+  });
+  $("form-completar").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    var btn=$("btn-completar");
+    comBotao(btn,"Gravando…",function(){
+      return gravarPerfilEContato(usuario, lerDados("comp-")).then(function(){
+        mostrarTela("tela-carregando");
+        return aposLogin(usuario).then(function(){
+          mostrarMsg("ok","Perfil gravado! Agora é esperar a aprovação do ADM ⚜️");
+        });
+      });
+    });
+  });
+  $("btn-conferir-aprovacao").addEventListener("click", function(){
+    var btn=this; limparMsg();
+    comBotao(btn,"Conferindo…",function(){
+      return aposLogin(usuario).then(function(){
+        if(perfil && perfil.status!=="aprovado") toast("Ainda aguardando o ADM ⚜️ aprovar…");
+      });
+    });
+  });
+  function sair(){
+    var fim = function(){
+      usuario=null; perfil=null; presencas=[]; pagamentos=[]; timesSorteados=null;
+      mostrarTela("tela-acesso"); trocarAba("entrar");
+      buscarJogoEAvisos().then(renderPublico).catch(function(){});
+      mostrarMsg("ok","Você saiu da conta. Até sexta! 🏐");
+    };
+    if(sb) sb.auth.signOut().then(fim).catch(fim); else fim();
+  }
+  ["btn-sair","btn-sair-pendente","btn-sair-completar"].forEach(function(id){
+    $(id).addEventListener("click", sair);
+  });
+
+  /* ---------- Início da página ---------- */
+  if(!sb){
+    mostrarTela("tela-acesso");
+    mostrarMsg("erro","A ligação com o banco do clube não carregou. Confere a internet e recarrega a página.");
+    $("hero-status").textContent = "Sem ligação";
+  } else {
+    buscarJogoEAvisos().then(renderPublico).catch(function(){});
+    sb.auth.getSession().then(function(r){
+      var session = r.data && r.data.session;
+      if(session && session.user) return aposLogin(session.user);
+      mostrarTela("tela-acesso");
+    }).catch(function(){ mostrarTela("tela-acesso"); });
+  }
+})();
+</script>
 <script>
 (function () {
   var row = document.getElementById("painel-adm-row");
