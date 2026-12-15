@@ -137,7 +137,7 @@ var base={dataJogo:dataJogo,segunda:segunda,chegouSegunda:hojeISO()>=segunda,cfg
 prazoData:prazoData,prazoTexto:"quinta-feira, "+fmtData(prazoData)+", às 20h",
 prazoEncerrado:agoraSP()>prazoData+"T20:00",
 prazoReaberto:!!(configListaDoJogo()&&configListaDoJogo().prazo_reaberto===true),confirmacaoAberta:false};
-if(!jogo){base.codigo="sem-jogo";base.aguardando=true;base.rotulo="Aguardando autorização do Master";return base}
+if(!jogo){base.codigo="sem-jogo";base.aguardando=true;base.rotulo="Lista ainda não criada · aguardando o Master";return base}
 if(listaLiberacaoErro){base.codigo="erro";base.aguardando=true;base.rotulo="Não consegui conferir a liberação";return base}
 if(base.cfg&&base.cfg.estado==="aguardando"){base.codigo="aguardando";base.aguardando=true;base.rotulo="Aguardando autorização do Master";return base}
 if(base.cfg&&base.cfg.estado==="liberada"){base.liberada=true;
@@ -151,6 +151,7 @@ base.rotulo=base.prazoEncerrado?(base.prazoReaberto?"Lista liberada · prazo rea
 base.codigo="aguardando";base.aguardando=true;base.rotulo="Aguardando autorização do Master";return base}
 function textoAguardandoLista(estado){estado=estado||estadoLista();
 if(estado.codigo==="erro")return "⚠️ Não consegui conferir se o Master já liberou a lista. Toca em Atualizar listas — por segurança, a confirmação dos membros fica desligada até conferir.";
+if(estado.codigo==="sem-jogo")return "⏳ O próximo baba está previsto pra sexta-feira, "+fmtData(estado.dataJogo)+", mas a lista ainda não foi criada no sistema. Ela abre na segunda-feira, "+fmtData(estado.segunda)+", depois que o jogo for criado e o Master autorizar — ninguém confirma antes.";
 if(!estado.chegouSegunda)return "⏳ A lista abre na segunda-feira, "+fmtData(estado.segunda)+", depois que o Master autorizar. No domingo ela fica só aguardando autorização — ninguém confirma antes.";
 return "⏳ A segunda-feira já chegou, mas a lista ainda aguarda autorização do Master. Assim que ele liberar, os membros já podem confirmar presença."}
 function motivosNaoAutorizar(estado){estado=estado||estadoLista();var motivos=[];

@@ -805,7 +805,7 @@
     };
     if(!jogo){
       base.codigo = "sem-jogo"; base.aguardando = true;
-      base.rotulo = "Aguardando autorização do Master";
+      base.rotulo = "Lista ainda não criada · aguardando o Master";
       return base;
     }
     if(listaLiberacaoErro){
@@ -848,6 +848,11 @@
     estado = estado || estadoLista();
     if(estado.codigo === "erro"){
       return "⚠️ Não consegui conferir se o Master já liberou a lista. Recarrega a página ou toca em Atualizar — por segurança, confirmar presença fica desligado até conferir.";
+    }
+    if(estado.codigo === "sem-jogo"){
+      return "⏳ O próximo baba está previsto pra sexta-feira, " + fmtData(estado.dataJogo) +
+        ", mas a lista ainda não foi criada no sistema. Ela abre na segunda-feira, " + fmtData(estado.segunda) +
+        ", depois que o jogo for criado e o Master autorizar — ninguém confirma antes.";
     }
     if(!estado.chegouSegunda){
       return "⏳ A lista abre na segunda-feira, " + fmtData(estado.segunda) +
@@ -1040,71 +1045,78 @@
   }
   function renderPublico(){
     $("publico-jogo").innerHTML = htmlJogoPublico();
-    $("publico-jogo-pill").textContent = jogo ? (jogo.status==="aberto" ? "Lista liberada" : "Aguardando o Master") : "Abre segunda";
-    $("hero-status").textContent = jogo ? (jogo.status==="aberto" ? "Lista liberada · "+fmtDataCurta(jogo.data) : "Aguardando o Master") : "Sexta · 19h";
+    $("publico-jogo-pill").textContent = jogo ? (jogo.status==="aberto" ? "Lista liberada" : "Aguardando o Master") : "Lista ainda não criada";
+    $("hero-status").textContent = jogo ? (jogo.status==="aberto" ? "Lista liberada · "+fmtDataCurta(jogo.data) : "Aguardando o Master") : "Sexta · 19h · lista ainda não criada";
     var tem = avisos.length>0;
     $("publico-avisos-card").hidden = !tem;
     if(tem) renderAvisos("publico-avisos", 5);
   }
 
   /* ---------- Início / Lista ---------- */
-  function htmlAcaoPresenca(){
+  function htmlAcaoPresenca(semAviso){
     var minha = minhaPresenca();
     var estado = estadoLista();
     if(!jogo){
       var admBtn = ehAdm() ? '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="criar-jogo">⚜️ Criar o jogo de '+esc(fmtDataCurta(proximaSextaISO()))+' aguardando liberação</button></div>' : '';
-      return '<div class="empty">' + esc(textoAguardandoLista(estado)) + '</div>'
+      return (semAviso ? '' : '<div class="empty">' + esc(textoAguardandoLista(estado)) + '</div>')
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
         +'<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button></div>'
-        +'<p class="hint">Botão desligado porque a lista ainda não foi liberada pelo Master. Ele acende na segunda-feira, depois da autorização.</p>'+admBtn;
+        +'<p class="hint">Botões desligados porque a lista ainda não foi criada/liberada. Confirmar acende na segunda-feira, depois que o Master autorizar; cancelar só acende pra quem já está na lista.</p>'+admBtn;
     }
     if(estado.aguardando){
-      return '<div class="empty">' + esc(textoAguardandoLista(estado)) +
-        (minha ? ' Teu nome já aparece '+(minha.espera?'na lista de espera.':'entre os confirmados.') : '') + '</div>'
+      return (semAviso
+          ? (minha ? '<div class="feedback show warn">Teu nome já aparece '+(minha.espera?'na lista de espera.':'entre os confirmados.')+'</div>' : '')
+          : '<div class="empty">' + esc(textoAguardandoLista(estado)) +
+            (minha ? ' Teu nome já aparece '+(minha.espera?'na lista de espera.':'entre os confirmados.') : '') + '</div>') +
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
         +(minha
           ? '<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
           : '<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button>')
         +'</div>'
-        +'<p class="hint">Botão desligado porque a lista está aguardando autorização do Master. ADM comum não libera — só o Master, a partir de segunda-feira.</p>';
+        +'<p class="hint">Botão de confirmar desligado porque a lista está aguardando autorização do Master. ADM comum não libera — só o Master, a partir de segunda-feira.'+(minha ? '' : ' Cancelar fica desligado porque teu nome ainda não está na lista.')+'</p>';
     }
     if(!estado.aberta){
-      return '<div class="empty">🔒 A lista de <strong>'+esc(fmtData(jogo.data))+'</strong> foi liberada pelo Master, mas está <strong>fechada</strong> agora.'+(minha ? ' Teu nome '+(minha.espera?'está na lista de espera.':'está confirmado ✅.') : ' Teu nome não está na lista.')+'</div>'
+      return (semAviso
+          ? (minha ? '<div class="feedback show warn">Teu nome '+(minha.espera?'está na lista de espera.':'está confirmado ✅.')+'</div>' : '')
+          : '<div class="empty">🔒 A lista de <strong>'+esc(fmtData(jogo.data))+'</strong> foi liberada pelo Master, mas está <strong>fechada</strong> agora.'+(minha ? ' Teu nome '+(minha.espera?'está na lista de espera.':'está confirmado ✅.') : ' Teu nome não está na lista.')+'</div>') +
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
         +(minha
           ? '<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
           : '<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button>')
-        +'</div><p class="hint">Botão desligado porque a lista foi fechada depois da liberação. Se reabrir, ele acende de novo.</p>';
+        +'</div><p class="hint">Botão de confirmar desligado porque a lista foi fechada depois da liberação. Se reabrir, ele acende de novo.'+(minha ? '' : ' Cancelar fica desligado porque teu nome não está na lista.')+'</p>';
     }
     if(minha && !minha.espera){
       return '<div class="feedback show">✅ Presença confirmada pra '+esc(fmtData(jogo.data))+'! Chega 15 min antes pra montar a rede.</div>'
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Presença já confirmada</button>'
         +'<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
-        +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>';
+        +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>'
+        +'<p class="hint">Botão de confirmar desligado porque tua presença já está confirmada.</p>';
     }
     if(minha && minha.espera){
       var pos = espera().map(function(p){return p.perfil_id;}).indexOf(perfil.id)+1;
       return '<div class="feedback show warn">⏳ Você está na lista de espera (posição '+pos+'). Se alguém cancelar, você sobe sozinho pra lista — e o aviso aparece no teu painel.</div>'
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>⏳ Na lista de espera</button>'
         +'<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
-        +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>';
+        +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>'
+        +'<p class="hint">Botão de confirmar desligado porque você já está na lista de espera — se abrir vaga, você sobe sozinho.</p>';
     }
     if(estado.prazoEncerrado && !estado.prazoReaberto){
-      return '<div class="feedback show warn">🔒 As confirmações encerraram na '+esc(estado.prazoTexto)+'. Teu nome não entrou nesta lista.</div>'
+      return (semAviso ? '' : '<div class="feedback show warn">🔒 As confirmações encerraram na '+esc(estado.prazoTexto)+'. Teu nome não entrou nesta lista.</div>') +
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
         +'<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button>'
         +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>'
-        +'<p class="hint">Botão desligado porque o prazo de confirmação acabou (quinta-feira, 20h). Só ADM ou Master pode reabrir as confirmações depois do prazo.</p>';
+        +'<p class="hint">Botões desligados porque o prazo de confirmação acabou (quinta-feira, 20h) e teu nome não entrou nesta lista. Só ADM ou Master pode reabrir as confirmações depois do prazo.</p>';
     }
     var cheia = confirmados().length >= jogo.vagas;
     return '<div class="btn-row"><button class="btn btn-primary" type="button" data-acao="confirmar">'+(cheia ? '⏳ Entrar na lista de espera' : '✅ Confirmar presença')+'</button>'
       +'<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button></div>'
+      + '<p class="hint">Cancelar fica desligado porque teu nome ainda não está na lista.</p>'
       + (cheia ? '<p class="hint">As '+esc(jogo.vagas)+' vagas encheram — quem confirmar agora entra na espera, por ordem de chegada. Se alguém cancelar, o primeiro da espera sobe sozinho.</p>' : '<p class="hint">Confirmação até '+esc(estado.prazoTexto)+'.</p><p class="hint">Confirmou e não vai poder ir? Volta aqui e toca em <strong>Cancelar minha inscrição</strong> — o primeiro da espera sobe sozinho pra tua vaga.</p>');
   }
   function htmlPagamento(){
     var pagos = pagosDoJogo();
     var status = !jogo
-      ? '<p class="hint" style="margin-top:16px">💰 Teu valor: <strong>'+reais(valorDe(perfil))+'</strong> '+(perfil.tipo==="mensalista"?"no mês":"na sexta")+'. A lista ainda aguarda liberação do Master, mas o botão de pagar já fica aqui.</p>'
+      ? '<p class="hint" style="margin-top:16px">💰 Teu valor: <strong>'+reais(valorDe(perfil))+'</strong> '+(perfil.tipo==="mensalista"?"no mês":"na sexta")+'. A lista ainda não foi criada/liberada, mas o botão de pagar já fica aqui.</p>'
       : (pagos[perfil.id]
           ? '<div class="feedback show" style="margin-top:16px">💰 Teu pagamento tá marcado como pago. Valeu!</div>'
           : '<div class="feedback show warn" style="margin-top:16px">Teu pagamento de '+reais(valorDe(perfil))+' ainda não tá marcado. Paga no Pix e avisa o ADM ⚜️ pra marcar teu 💰.</div>');
@@ -1125,7 +1137,7 @@
   }
   function rotuloPagamentoMembro(){
     var valor = reais(valorDe(perfil)) + (perfil.tipo === "mensalista" ? " no mês" : " na sexta");
-    if(!jogo) return valor + " · marcação aparece quando a lista for liberada";
+    if(!jogo) return valor + " · marcação aparece quando a lista for criada e liberada";
     return pagosDoJogo()[perfil.id] ? "💰 Pago · " + valor : "Pendente · " + valor;
   }
 
@@ -1409,7 +1421,7 @@
   }
   function renderPainelMembro(){
     var papel = perfil.papel === "master" ? "Master ⚜️" : (perfil.papel === "adm" ? "ADM ⚜️" : "Membro");
-    var proximoJogo = fmtData(jogo ? jogo.data : proximaSextaISO()) + " · " +
+    var proximoJogo = (jogo ? "" : "Previsto: ") + fmtData(jogo ? jogo.data : proximaSextaISO()) + " · " +
       fmtHora(jogo ? jogo.hora : "19:00") + " · " + (jogo ? jogo.local : "Praça do CRAS") +
       " · " + estadoLista().rotulo.toLowerCase();
     $("painel-membro-resumo").innerHTML =
@@ -1465,7 +1477,7 @@
     $("inicio-jogo").innerHTML =
       '<div class="head-row"><h3 style="margin:0">Próximo jogo</h3><span class="pill '+(estado.aberta ? "" : "amber")+'">'
       + esc(estado.rotulo) + '</span></div>'
-      + '<p class="lead" style="margin-top:8px"><strong>'+esc(fmtData(jogo ? jogo.data : proximaSextaISO()))+'</strong> · '+esc(fmtHora(jogo ? jogo.hora : "19:00"))+' · '+esc(jogo ? jogo.local : "Praça do CRAS")+' · baba intermediário</p>'
+      + '<p class="lead" style="margin-top:8px">'+(jogo ? '' : 'Previsto: ')+'<strong>'+esc(fmtData(jogo ? jogo.data : proximaSextaISO()))+'</strong> · '+esc(fmtHora(jogo ? jogo.hora : "19:00"))+' · '+esc(jogo ? jogo.local : "Praça do CRAS")+' · baba intermediário</p>'
       + '<div class="facts">'
       +   '<div class="fact"><div class="k">Dia</div><div class="v">'+esc(fmtDataCurta(jogo ? jogo.data : proximaSextaISO()))+'</div></div>'
       +   '<div class="fact"><div class="k">Horário</div><div class="v">'+esc(fmtHora(jogo ? jogo.hora : "19:00"))+'</div></div>'
@@ -1475,7 +1487,7 @@
       + (jogo && !estado.aguardando ? '<div class="spots"><div class="spots-row"><span class="big">'+conf+' de '+vagas+' vagas</span><span>'+(conf>=vagas ? "lista cheia · espera aberta" : (vagas-conf)+" vaga(s) sobrando")+'</span></div>'
         + '<div class="bar" role="progressbar" aria-valuenow="'+conf+'" aria-valuemin="0" aria-valuemax="'+vagas+'" aria-label="Vagas preenchidas"><div style="width:'+pct+'%"></div></div></div>' : '')
       + htmlBotoesAgenda()
-      + htmlAcaoPresenca();
+      + htmlAcaoPresenca(true);
     $("hero-status").textContent = estado.aberta ? "Lista liberada · "+fmtDataCurta(estado.dataJogo) : estado.rotulo;
     var tem = avisos.length>0;
     $("inicio-avisos-card").hidden = !tem;
@@ -1517,22 +1529,26 @@
     function filtra(lista){ return busca ? lista.filter(function(p){ return nomeDe(p.perfil_id).toLowerCase().indexOf(busca)>-1; }) : lista; }
     var conf = confirmados(), esp = espera();
     var estado = estadoLista();
-    $("lista-pill").textContent = estado.aguardando ? "Aguardando o Master" : (jogo ? conf.length+"/"+jogo.vagas+" confirmados" : "Sem jogo");
-    $("lista-sub").textContent = jogo
-      ? fmtData(jogo.data)+" · "+fmtHora(jogo.hora)+" · "+jogo.local+" · baba intermediário · "+estado.rotulo.toLowerCase()
-      : textoAguardandoLista(estado);
-    $("lista-acao").innerHTML = htmlAcaoPresenca();
-    $("confirmados-count").textContent = conf.length + (jogo ? " de "+jogo.vagas : "");
+    $("lista-pill").textContent = estado.aguardando ? "Aguardando o Master" : conf.length+"/"+(jogo ? jogo.vagas : 24)+" confirmados";
+    $("lista-sub").textContent = (jogo ? "" : "Previsto: ") + fmtData(estado.dataJogo)+" · "+fmtHora(jogo ? jogo.hora : "19:00")+" · "+(jogo ? jogo.local : "Praça do CRAS")+" · baba intermediário · "+estado.rotulo.toLowerCase();
+    $("lista-acao").innerHTML = htmlAcaoPresenca(false);
+    $("confirmados-count").textContent = conf.length + " de " + (jogo ? jogo.vagas : 24);
     $("espera-count").textContent = esp.length ? esp.length+" aguardando" : "";
     $("lista-confirmados").innerHTML = !jogo
-      ? '<div class="empty">Nenhum jogo criado ainda. '+(ehAdm() ? 'Cria o jogo da próxima sexta no botão acima ou na aba ADM ⚜️.' : 'Quando o Master liberar a lista na segunda-feira, os confirmados aparecem aqui.')+'</div>'
+      ? '<div class="empty">A lista de '+esc(fmtData(estado.dataJogo))+' ainda não foi criada/liberada, então ninguém confirmou ainda. '+(ehAdm() ? 'Cria o jogo da próxima sexta no botão acima ou na aba ADM ⚜️ — ele nasce aguardando autorização do Master.' : 'Quando a lista for criada e o Master liberar na segunda-feira, os confirmados aparecem aqui.')+'</div>'
       : (filtra(conf).length
           ? '<ol class="roster">'+filtra(conf).map(function(p){ return linhaJogador(p, conf.indexOf(p), pagos); }).join("")+'</ol>'
-          : '<div class="empty">'+(busca ? 'Ninguém com esse nome nos confirmados.' : 'Ninguém confirmou ainda. Depois que o Master liberar, seja o primeiro a colocar o nome! 🏐')+'</div>');
+          : '<div class="empty">'+(busca ? 'Ninguém com esse nome nos confirmados.'
+              : estado.aguardando ? 'Ninguém confirmou ainda — a lista está aguardando autorização do Master. Depois que ele liberar, seja o primeiro a colocar o nome! 🏐'
+              : !estado.aberta ? 'Ninguém confirmado nesta lista, que está fechada agora.'
+              : (estado.prazoEncerrado && !estado.prazoReaberto) ? 'Ninguém confirmou nesta lista e as confirmações já encerraram na '+esc(estado.prazoTexto)+'.'
+              : 'Ninguém confirmou ainda. Seja o primeiro a colocar o nome! 🏐')+'</div>');
     $("lista-espera").innerHTML = filtra(esp).length
       ? '<ol class="roster">'+filtra(esp).map(function(p){ return linhaJogador(p, esp.indexOf(p), pagos); }).join("")+'</ol>'
         + (jogo && conf.length < jogo.vagas ? '<p class="hint">Abriu vaga na lista — o ADM ⚜️ sobe o primeiro da espera.</p>' : '')
-      : '<div class="empty">Ninguém na espera por enquanto. Quando as vagas encherem, quem confirmar entra aqui.</div>';
+      : '<div class="empty">'+(!jogo || estado.aguardando
+          ? 'Ninguém na espera por enquanto — a espera só abre depois que a lista for liberada e as vagas encherem.'
+          : 'Ninguém na espera por enquanto. Quando as vagas encherem, quem confirmar entra aqui.')+'</div>';
     $("times-pill").textContent = conf.length+" confirmados";
   }
   function renderClube(){
