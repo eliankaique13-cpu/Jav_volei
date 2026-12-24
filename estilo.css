@@ -227,3 +227,32 @@
   body.nao-logado .hero-chips,body.nao-logado .hero .meta,body.nao-logado #publico-jogo-card{display:none}
   body.nao-logado .hero h1{font-size:clamp(2.2rem,8vw,3.2rem)}
   input:invalid:not(:placeholder-shown){border-color:#f87171}
+  /* Polimento visual (autorizado por Elian em 24/12/2026):
+     letras com mais definicao e animacao leve, sem mudar interface,
+     fluxo ou regra. Nada externo novo; peso praticamente igual.
+     Sem animacao de troca de aba, como ele prefere. */
+  body{font-size:1.0625rem;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  h2{font-size:1.65rem;line-height:1.12}
+  h3{font-size:1.2rem;line-height:1.25}
+  .lead{font-size:1.1rem}
+  .hero .meta{color:#c9def8;font-size:1.02rem}
+  .hero-chips span{font-size:.9rem}
+  .pill{font-size:.86rem}
+  .fact .v{font-size:1.3rem}
+  .spots-row .big{font-size:1.55rem;font-weight:900}
+  .price .v{font-size:2.4rem}
+  .roster .nome{font-size:1.1rem}
+  .adm-row .nome{font-size:1.05rem}
+  label.field{font-size:1.02rem}
+  input:not([type="checkbox"]):not([type="radio"]),textarea,select{font-size:1.0625rem}
+  .btn{font-size:1.08rem;letter-spacing:.01em;transition:filter .12s ease,transform .12s ease}
+  .quick-btn,.abas button,.seg button,.stars button,nav.bottom button{transition:transform .12s ease,background-color .15s ease,color .15s ease,border-color .15s ease}
+  .quick-btn:active,.abas button:active,.seg button:active,.stars button:active,nav.bottom button:active{transform:scale(.97)}
+  .btn:focus-visible,.quick-btn:focus-visible,.abas button:focus-visible,.seg button:focus-visible,.stars button:focus-visible,nav.bottom button:focus-visible,.pw-toggle:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+  nav.bottom button{font-size:.9rem}
+  nav.bottom button .ico{font-size:1.35rem}
+  .logo-card{animation:logoFlutua 5s ease-in-out infinite}
+  @keyframes logoFlutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .hero-grid{animation:heroEntra .45s ease-out both}
+  @keyframes heroEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  ::selection{background:var(--lime);color:#14300a}
