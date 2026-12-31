@@ -15,7 +15,7 @@
   var listaLiberacao = null, listaLiberacaoErro = null;
   var meuContato = null, meuContatoErro = null;
   var aniversariantesMes = [], aniversariantesErro = null;
-  var fotoUrls = {}, fotoUrlsErro = null, promovidoAvisoFechadoId = null;
+  var fotoUrls = {}, fotoUrlsExpira = {}, fotoUrlsErro = null, promovidoAvisoFechadoId = null;
 
   function $(id){ return document.getElementById(id); }
   function esc(t){ var d=document.createElement("div"); d.textContent = t==null?"":String(t); return d.innerHTML; }
@@ -336,19 +336,29 @@
     var caminho=p && p.foto_path ? p.foto_path : null;
     var url=caminho ? fotoUrls[caminho] : null;
     return '<span class="avatar'+(grande?' avatar-grande':'')+'" aria-hidden="true">'+
-      (url ? '<img src="'+esc(url)+'" alt="" loading="lazy" />' : esc(iniciaisNome(nome)))+'</span>';
+      (url ? '<img src="'+esc(url)+'" alt="" loading="lazy" data-foto-caminho="'+esc(caminho)+'" onerror="renovarFotoPerfil(this)" />' : esc(iniciaisNome(nome)))+'</span>';
   }
+  // Link assinado da foto vale 1 hora: renova com margem de 5 min,
+  // senão a imagem quebra e voltam as iniciais.
+  window.renovarFotoPerfil = function(img){
+    if(!img || img.dataset.renovou) return;
+    img.dataset.renovou = "1";
+    var caminho = img.dataset.fotoCaminho;
+    if(!caminho) return;
+    delete fotoUrls[caminho]; delete fotoUrlsExpira[caminho];
+    buscarFotosPerfis([{foto_path:caminho}]).then(function(){ renderTudo(); });
+  };
   function buscarFotosPerfis(lista){
-    var caminhos=[];
+    var caminhos=[], agora=Date.now();
     (lista||[]).forEach(function(p){
-      if(p && p.foto_path && !fotoUrls[p.foto_path] && caminhos.indexOf(p.foto_path)<0) caminhos.push(p.foto_path);
+      if(p && p.foto_path && (!fotoUrls[p.foto_path] || !fotoUrlsExpira[p.foto_path] || fotoUrlsExpira[p.foto_path]-agora<5*60*1000) && caminhos.indexOf(p.foto_path)<0) caminhos.push(p.foto_path);
     });
     if(!caminhos.length || !sb.storage) return Promise.resolve();
     return sb.storage.from("avatares").createSignedUrls(caminhos, 3600)
       .then(function(r){
         if(r.error) throw r.error;
         (r.data||[]).forEach(function(item){
-          if(item && item.path && item.signedUrl) fotoUrls[item.path]=item.signedUrl;
+          if(item && item.path && item.signedUrl){ fotoUrls[item.path]=item.signedUrl; fotoUrlsExpira[item.path]=Date.now()+3600*1000; }
         });
         fotoUrlsErro=null;
       })
@@ -1691,7 +1701,7 @@
           })
           .then(function(r){
             if(r.error) throw new Error("A foto subiu, mas não consegui ligar ela ao teu perfil ("+(r.error.message||r.error)+"). Se a coluna de foto ainda não foi ativada no banco, pede pro Master rodar o SQL preparado.");
-            perfil=r.data; delete fotoUrls[caminho];
+            perfil=r.data; delete fotoUrls[caminho]; delete fotoUrlsExpira[caminho];
             if(campo) campo.value="";
             return buscarLista().then(function(){
               renderTudo();
@@ -1716,7 +1726,7 @@
     sb.from("perfis").update({foto_path:null}).eq("id",perfil.id).select().single()
       .then(function(r){
         if(r.error) throw r.error;
-        perfil=r.data; delete fotoUrls[caminho];
+        perfil=r.data; delete fotoUrls[caminho]; delete fotoUrlsExpira[caminho];
         return sb.storage.from("avatares").remove([caminho])
           .then(function(){ return buscarLista(); })
           .then(function(){
@@ -1982,7 +1992,7 @@
       historicoMembro = null; historicoErro = null; carregandoHistorico = false;
       sorteiosSalvos = []; sorteiosErro = null; salvandoSorteio = false; sorteioAtualSalvo = false;
       meuContato = null; meuContatoErro = null; aniversariantesMes = []; aniversariantesErro = null;
-      fotoUrls = {}; fotoUrlsErro = null; promovidoAvisoFechadoId = null;
+      fotoUrls = {}; fotoUrlsExpira = {}; fotoUrlsErro = null; promovidoAvisoFechadoId = null;
       $("painel-adm-row").hidden = true;
       $("entrar-senha").value = "";
       $("cad-senha").value = "";
