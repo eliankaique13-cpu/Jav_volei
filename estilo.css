@@ -269,3 +269,9 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .btn,nav.bottom button{transition:transform var(--mov-duracao) var(--mov-easing),background-color var(--mov-duracao) var(--mov-easing)}
 .btn:active{transform:scale(.98)}
 @media (prefers-reduced-motion: reduce){.btn,nav.bottom button{transition:none}.btn:active{transform:none}}
+
+/* Abas: ícones e destaque da aba atual */
+nav.bottom{border-top:3px solid var(--lime)}
+nav.bottom .ico{display:grid;place-items:center;width:52px;height:32px;border-radius:999px}
+nav.bottom svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom button[aria-current="page"] .ico{background:linear-gradient(92deg,var(--teal),#129a6d);color:#fff}

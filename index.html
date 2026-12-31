@@ -90,6 +90,7 @@
   <section id="tela-acesso" class="view">
     <div class="card">
       <h2>Entrar no JAV</h2>
+      <p class="lead"><strong>Sexta, 19h, na Praça do CRAS</strong></p>
       <p class="muted">Quem já tem cadastro aprovado entra direto pra lista da sexta. Novo por aqui? Cria tua conta — o ADM ⚜️ aprova e libera teu acesso.</p>
       <div class="abas" role="tablist" aria-label="Entrar ou criar conta">
         <button id="aba-entrar" type="button" role="tab" aria-selected="true">Entrar</button>
@@ -233,53 +234,26 @@
     <div class="card jogo-semana" id="jogo-semana">
       <div id="jogo-semana-conteudo" aria-live="polite"><p class="muted">Carregando o jogo da semana…</p></div>
     </div>
+    <div id="inicio-pagamento"></div>
     <div class="card" id="painel-membro">
       <div class="head-row"><h2>Painel do membro</h2><span class="pill" id="inicio-pill">Membro aprovado</span></div>
       <p class="lead" id="saudacao" style="font-weight:900;margin-bottom:4px">Fala, jogador!</p>
       <p class="muted" id="inicio-sub">Você entrou no site do JAV. Bora garantir teu nome na lista da sexta?</p>
-      <div class="painel-membro-resumo" id="painel-membro-resumo" aria-live="polite">
-        <div class="empty">Carregando teu resumo de membro…</div>
-      </div>
-      <form class="painel-nivel" id="form-nivel-painel">
-        <label class="field" for="painel-nivel">Solicitar mudança de nível</label>
-        <select id="painel-nivel" name="nivel" required aria-describedby="painel-nivel-hint">
-          <option value="iniciante">Iniciante — tô começando</option>
-          <option value="intermediario" selected>Intermediário — jogo o baba tranquilo</option>
-          <option value="avancado">Avançado — experiência de campeonato</option>
-        </select>
-        <p class="hint" id="painel-nivel-hint">A mudança não é direta: você solicita e só muda se o Master autorizar. Enquanto isso, teu nível continua o atual.</p>
-        <button class="btn btn-primary btn-block" id="btn-solicitar-nivel-painel" type="submit">Solicitar mudança de nível</button>
-        <div class="feedback" id="painel-nivel-feedback" aria-live="polite"></div>
-      </form>
-      <div class="painel-historico" id="painel-historico">
-        <h3 style="margin:0">Meu histórico no JAV</h3>
-        <p class="hint">Só o que já está registrado no banco: presenças confirmadas em jogos passados, pagamentos marcados e pendências a conferir. Falta não tem registro próprio no banco, então ela não é inventada aqui.</p>
-        <div id="historico-membro" aria-live="polite"><div class="empty">Carregando teu histórico…</div></div>
-        <button class="btn btn-primary btn-block" id="btn-atualizar-historico" type="button">Atualizar meu histórico</button>
-        <h4 style="margin:18px 0 0">Times das sextas anteriores</h4>
-        <p class="hint">Os sorteios que o ADM ⚜️ salvou ficam guardados aqui pra todo mundo conferir.</p>
-        <div id="historico-times" aria-live="polite"><div class="empty">Carregando os times salvos…</div></div>
-      </div>
       <div class="btn-row agenda-botoes">
         <button class="btn btn-primary" type="button" data-acao="marcar-agenda">Marcar na agenda</button>
         <a class="btn btn-navy" id="link-google-agenda-painel" href="#" target="_blank" rel="noopener">Abrir no Google Agenda</a>
       </div>
       <p class="hint">O botão gera o arquivo do evento da sexta (19h, Praça do CRAS) pra agenda do teu celular. O evento vai com 2 horas de duração — dá pra ajustar lá na agenda.</p>
       <div id="inicio-jogo"></div>
-      <div id="inicio-pagamento"></div>
       <div class="btn-row painel-membro-acoes">
         <button class="btn btn-wa" id="btn-grupo-painel" type="button" data-wa disabled>Grupo do WhatsApp indisponível</button>
-        <button class="btn btn-danger btn-sair-conta" id="btn-sair-painel" type="button" data-sair-conta>Sair da conta</button>
       </div>
       <p class="hint" id="painel-grupo-hint">Conferindo se o link protegido do grupo já foi cadastrado…</p>
     </div>
     <div class="quick-row">
-      <button class="btn quick-btn" type="button" data-go="lista">Ver a lista</button>
-      <button class="btn quick-btn" type="button" data-go="times">Montar times</button>
       <button class="btn quick-btn" type="button" data-go="clube">Avaliar a sexta</button>
       <button class="btn quick-btn" type="button" data-go="clube" data-scroll="falar-adm-card">Falar com o ADM ⚜️</button>
       <button class="btn quick-btn" type="button" data-go="clube" data-scroll="regras-card">Regras do JAV</button>
-      <button class="btn quick-btn" type="button" data-go="perfil">Meu perfil e foto</button>
     </div>
     <div class="btn-row" id="painel-adm-row" hidden>
       <a class="btn btn-primary btn-block" href="adm.html">⚜️ Painel ADM</a>
@@ -287,12 +261,6 @@
     <div class="card" id="inicio-avisos-card" hidden>
       <div class="head-row"><h2>Avisos da associação</h2><button class="btn btn-ghost btn-sm" type="button" data-go="clube">Ver todos</button></div>
       <div id="inicio-avisos"></div>
-    </div>
-    <div class="card wa-card">
-      <h2>Grupo do WhatsApp do JAV</h2>
-      <p class="muted">Avisos, resenha e o papo da galera durante a semana.</p>
-      <button class="btn btn-wa btn-block" type="button" data-wa>Entrar no grupo do WhatsApp</button>
-      <p class="wa-note">Link protegido: só membro aprovado consegue abrir o grupo por aqui.</p>
     </div>
   </section>
 
@@ -486,7 +454,7 @@
           <option value="intermediario">Intermediário</option>
           <option value="avancado">Avançado</option>
         </select>
-        <p class="hint" id="perfil-nivel-hint">Nível não muda direto aqui: solicita no Painel do membro, na tela inicial, e só muda com autorização do Master.</p>
+        <p class="hint" id="perfil-nivel-hint">Nível não muda direto aqui: solicita logo abaixo, em Meu nível e histórico, e só muda com autorização do Master.</p>
         <label class="field" for="perfil-nascimento">Data de nascimento</label>
         <input id="perfil-nascimento" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" pattern="(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}" placeholder="DD/MM/AAAA" aria-describedby="perfil-nascimento-hint perfil-nascimento-erro" />
         <p class="hint" id="perfil-nascimento-hint">A data completa só você e a administração veem. Pros outros membros aparece no máximo dia e mês, na faixa de aniversariantes.</p>
@@ -509,6 +477,32 @@
         <div class="feedback" id="perfil-feedback"></div>
       </form>
     </div>
+    <div class="card">
+      <h2>Meu nível e histórico</h2>
+      <div class="painel-membro-resumo" id="painel-membro-resumo" aria-live="polite">
+        <div class="empty">Carregando teu resumo de membro…</div>
+      </div>
+      <form class="painel-nivel" id="form-nivel-painel">
+        <label class="field" for="painel-nivel">Solicitar mudança de nível</label>
+        <select id="painel-nivel" name="nivel" required aria-describedby="painel-nivel-hint">
+          <option value="iniciante">Iniciante — tô começando</option>
+          <option value="intermediario" selected>Intermediário — jogo o baba tranquilo</option>
+          <option value="avancado">Avançado — experiência de campeonato</option>
+        </select>
+        <p class="hint" id="painel-nivel-hint">A mudança não é direta: você solicita e só muda se o Master autorizar. Enquanto isso, teu nível continua o atual.</p>
+        <button class="btn btn-primary btn-block" id="btn-solicitar-nivel-painel" type="submit">Solicitar mudança de nível</button>
+        <div class="feedback" id="painel-nivel-feedback" aria-live="polite"></div>
+      </form>
+      <div class="painel-historico" id="painel-historico">
+        <h3 style="margin:0">Meu histórico no JAV</h3>
+        <p class="hint">Só o que já está registrado no banco: presenças confirmadas em jogos passados, pagamentos marcados e pendências a conferir. Falta não tem registro próprio no banco, então ela não é inventada aqui.</p>
+        <div id="historico-membro" aria-live="polite"><div class="empty">Carregando teu histórico…</div></div>
+        <button class="btn btn-primary btn-block" id="btn-atualizar-historico" type="button">Atualizar meu histórico</button>
+        <h4 style="margin:18px 0 0">Times das sextas anteriores</h4>
+        <p class="hint">Os sorteios que o ADM ⚜️ salvou ficam guardados aqui pra todo mundo conferir.</p>
+        <div id="historico-times" aria-live="polite"><div class="empty">Carregando os times salvos…</div></div>
+      </div>
+    </div>
   </section>
 
   </div><!-- /app -->
@@ -518,11 +512,11 @@
 
 <nav class="bottom" id="bottom-nav" aria-label="Navegação principal" hidden>
   <div class="inner">
-    <button type="button" data-view="inicio" aria-current="page">Início</button>
-    <button type="button" data-view="lista">Lista</button>
-    <button type="button" data-view="times">Times</button>
-    <button type="button" data-view="clube">Clube</button>
-    <button type="button" data-view="perfil">Perfil</button>
+    <button type="button" data-view="inicio" aria-current="page"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></span>Início</button>
+    <button type="button" data-view="lista"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span>Lista</button>
+    <button type="button" data-view="times"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.5c2.2.8 3.5 2.7 3.5 5.5"/></svg></span>Times</button>
+    <button type="button" data-view="clube"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12c0-4 2-7 5-8M12 12c3.5 2 7 2 9 0M12 12c-3.5 2-5 5-5 8"/></svg></span>Clube</button>
+    <button type="button" data-view="perfil"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.500-7 8-7s8 2.500 8 7"/></svg></span>Perfil</button>
   </div>
 </nav>
 
