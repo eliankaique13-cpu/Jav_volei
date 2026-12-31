@@ -251,6 +251,7 @@
   function traduzirErro(error){
     var m = (error && error.message) ? error.message : String(error||"");
     var b = m.toLowerCase();
+    if(b.indexOf("provider is not enabled")>-1 || b.indexOf("unsupported provider")>-1 || b.indexOf("provider not enabled")>-1) return "O login com Google ainda não foi ativado pela administração. Por enquanto entra com e-mail e senha, na aba Entrar.";
     if(b.indexOf("invalid login credentials")>-1) return "E-mail ou senha não conferem. Confira e tente de novo.";
     if(b.indexOf("already registered")>-1 || b.indexOf("already been registered")>-1) return "Esse e-mail já tem conta. Use a aba Entrar.";
     if(b.indexOf("email not confirmed")>-1) return "O e-mail ainda não foi confirmado. Abra a caixa de entrada, toque no link de confirmação e depois entre por aqui.";
@@ -1079,8 +1080,8 @@
 
   /* ---------- Ações (presença, ADM) ---------- */
   function comBotao(btn, texto, fn){
-    if(btn){ btn.disabled = true; var antes = btn.textContent; btn.textContent = texto; }
-    return fn().catch(erroMsg).then(function(){ if(btn && document.body.contains(btn)){ btn.disabled=false; btn.textContent=antes; } });
+    if(btn){ btn.disabled = true; var antes = btn.innerHTML; btn.textContent = texto; }
+    return fn().catch(erroMsg).then(function(){ if(btn && document.body.contains(btn)){ btn.disabled=false; btn.innerHTML=antes; } });
   }
   document.addEventListener("click", function(ev){
     var go = ev.target.closest("[data-go]");
@@ -1837,7 +1838,15 @@
     return sb.from("perfis").select("*").eq("id",user.id).maybeSingle().then(function(r){
       if(r.error) throw r.error;
       perfil = r.data;
-      if(!perfil){ mostrarTela("tela-completar"); $("hero-status").textContent="Completar cadastro"; return; }
+      if(!perfil){
+        // Primeiro acesso (ex.: Google): nome vem da conta, resto ele completa.
+        var meta = user.user_metadata || {};
+        var nomeGoogle = meta.full_name || meta.name || "";
+        if(nomeGoogle && !$("comp-nome").value) $("comp-nome").value = nomeGoogle;
+        mostrarTela("tela-completar"); $("hero-status").textContent="Completar cadastro";
+        mostrarMsg("aviso","Falta só completar teus dados aqui embaixo pra entrar na fila de aprovação do ADM ⚜️.");
+        return;
+      }
       if(perfil.status!=="aprovado"){
         return buscarMeuContato().then(function(){
           if(perfil.status==="pendente" && !meuContato){
@@ -1868,6 +1877,30 @@
           if(r.error) throw r.error;
           mostrarTela("tela-carregando");
           return aposLogin(r.data.user);
+        });
+    });
+  });
+  $("btn-entrar-google").addEventListener("click", function(){
+    limparMsg();
+    if(!sb){ mostrarMsg("erro","A ligação com o banco não carregou. Recarrega a página e tenta de novo."); return; }
+    var btn=this;
+    comBotao(btn,"Abrindo o Google…",function(){
+      // Confere antes de sair da página: provedor desligado devolveria
+      // uma página de erro crua do Supabase, sem volta pro site.
+      return fetch(SUPABASE_URL + "/auth/v1/settings", {headers:{apikey:SUPABASE_PUBLISHABLE_KEY}})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .catch(function(){ return null; })
+        .then(function(cfg){
+          if(cfg && cfg.external && cfg.external.google===false)
+            throw new Error("Unsupported provider: provider is not enabled");
+          return sb.auth.signInWithOAuth({
+            provider:"google",
+            options:{ redirectTo: window.location.origin + window.location.pathname }
+          });
+        })
+        .then(function(r){
+          if(r && r.error) throw r.error;
+          // Sem erro, o navegador sai daqui pro Google e volta logado.
         });
     });
   });
@@ -2034,10 +2067,21 @@
     $("hero-status").textContent = "Sem ligação";
   } else {
     $("hero-status").textContent = "Entrar ou criar conta";
-    sb.auth.getSession().then(function(r){
-      var session = r.data && r.data.session;
-      if(session && session.user) return aposLogin(session.user);
+    // Volta do Google com erro (ex.: pessoa cancelou): explica e limpa a URL.
+    var paramsVolta = new URLSearchParams(window.location.search);
+    var hashVolta = new URLSearchParams(window.location.hash.replace(/^#/,""));
+    var erroVolta = paramsVolta.get("error_description") || hashVolta.get("error_description")
+      || paramsVolta.get("error") || hashVolta.get("error");
+    if(erroVolta){
       mostrarTela("tela-acesso");
-    }).catch(function(){ mostrarTela("tela-acesso"); });
+      mostrarMsg("erro","Não consegui entrar com Google. Tenta de novo ou entra com e-mail e senha.", erroVolta);
+      window.history.replaceState(null,"",window.location.pathname);
+    } else {
+      sb.auth.getSession().then(function(r){
+        var session = r.data && r.data.session;
+        if(session && session.user) return aposLogin(session.user);
+        mostrarTela("tela-acesso");
+      }).catch(function(){ mostrarTela("tela-acesso"); });
+    }
   }
 })();

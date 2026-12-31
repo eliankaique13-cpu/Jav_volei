@@ -93,6 +93,11 @@
   .btn-sm{min-height:44px;padding:9px 16px;font-size:.95rem;border-radius:13px}
   .btn-wa{background:#25d366;color:#052e1b;box-shadow:0 8px 20px rgba(18,140,74,.35)}
   .btn-wa svg{width:26px;height:26px;flex:0 0 auto}
+  .btn-google{background:#fff;color:#1f1f1f;border:2px solid #dadce0;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .btn-google svg{width:24px;height:24px;flex:0 0 auto}
+  .btn-google:hover:not([disabled]){background:#f8fafd}
+  .divisor-acesso{display:flex;align-items:center;gap:12px;margin:18px 0 2px;color:var(--muted);font-size:.9rem;font-weight:700}
+  .divisor-acesso::before,.divisor-acesso::after{content:"";flex:1;border-top:1.5px solid var(--line)}
   .wa-card{background:linear-gradient(145deg,#063d24 0%,#0a6b3a 68%,#0b7a63 125%);color:#fff;border-color:transparent}
   .wa-card .muted{color:#d3f4e2}
   .wa-note{font-size:.92rem;font-weight:700;color:#d3f4e2;margin:12px 0 0}
