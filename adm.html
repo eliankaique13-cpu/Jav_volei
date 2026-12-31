@@ -84,7 +84,22 @@ textarea{width:100%;min-height:150px;font-size:1rem;padding:12px;border-radius:1
 <div class="card"><h2>⏳ Membros pendentes</h2><div id="pendentes"></div></div>
 <div class="card"><h2>✅ Membros aprovados</h2><p class="muted small">Marcar pagamento pelo valor que caiu no Pix: <strong>R$ 3 avulso</strong> mantém avulso; <strong>R$ 10 mensalista</strong> vira mensalista automaticamente, sem trocar o tipo na mão. Promoção e rebaixamento ficam no Painel de administradores, só pelo Master.</p><div id="aprovados"></div></div>
 
-<div class="card"><h2>🔑 Chave Pix protegida</h2>
+<div class="card"><h2>Caixa da sexta</h2><div id="caixa"><p class="muted">Carregando caixa…</p></div>
+<button class="btn-big" type="button" id="btn-copiar-cobranca">Copiar cobrança pra WhatsApp</button></div>
+<div class="card"><h2>Recusados / bloqueados</h2><div id="bloqueados"><p class="muted">Carregando…</p></div></div>
+<div class="card"><h2>Link do grupo do WhatsApp</h2>
+<p class="muted small">Fica guardado no banco, não no código. Só membro aprovado abre. Se vazar, redefine no WhatsApp e troca aqui.</p>
+<form id="form-link-grupo"><label for="link-grupo">Link de convite do grupo</label>
+<input id="link-grupo" type="url" inputmode="url" autocomplete="off" placeholder="https://chat.whatsapp.com/…">
+<button class="btn-big btn-ok" type="submit">Salvar link protegido</button></form></div>
+<div class="card"><h2>Publicar aviso</h2>
+<form id="form-aviso"><label for="aviso-titulo">Título do aviso</label>
+<input id="aviso-titulo" type="text" required minlength="2" maxlength="120" placeholder="Ex.: Sexta tem baba confirmado!">
+<label for="aviso-texto">Texto</label><textarea id="aviso-texto" required placeholder="Escreve o aviso pra galera…"></textarea>
+<button class="btn-big btn-ok" type="submit">Publicar aviso</button></form></div>
+<div class="card"><h2>Mensagens da galera</h2><div id="mensagens"><p class="muted">Carregando…</p></div></div>
+<div class="card"><h2>Opiniões recebidas</h2><div id="opinions"><p class="muted">Carregando…</p></div></div>
+<div class="card"><h2>Chave Pix protegida</h2>
 <p class="muted small">Fica guardada no banco. Só membro aprovado vê no site.</p>
 <form id="form-pix">
 <label for="chave-pix">Chave Pix</label>
@@ -98,7 +113,7 @@ textarea{width:100%;min-height:150px;font-size:1rem;padding:12px;border-radius:1
 (function(){
 "use strict";
 var sb=window.supabase?window.supabase.createClient("https://xjztpjuggoxmdcbqmtws.supabase.co","sb_publishable_mu4vIPSxKWNNe9e_lWt5xw_i1G84CTh"):null;
-var perfil=null,jogo=null,historicos=[],avaliacoes={},analiseErro=null,aprovadosAnalise=[],listaLiberacao=null,listaLiberacaoErro=null,todosPerfis=[],contatosPorId={},contatosErro=null,fotoUrls={};
+var perfil=null,jogo=null,historicos=[],avaliacoes={},analiseErro=null,aprovadosAnalise=[],listaLiberacao=null,listaLiberacaoErro=null,todosPerfis=[],contatosPorId={},contatosErro=null,fotoUrls={},presencasJogo=[],mensagensTodas=[],opinions=[],pagosJogo={};
 function $(id){return document.getElementById(id)}
 function msg(t,erro){var m=$("msg");m.textContent=t;m.className="msg show "+(erro?"erro":"ok")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -339,7 +354,10 @@ sb.from("mensagens_adm").select("*").eq("assunto","Mudança de nível").eq("stat
 sb.from("configuracoes").select("valor").eq("chave","sorteio_times").maybeSingle(),
 sb.from("avaliacoes_jogadores").select("*"),
 sb.from("configuracoes").select("valor").eq("chave","lista_liberacao").maybeSingle(),
-sb.from("contatos").select("perfil_id,data_nascimento")
+sb.from("contatos").select("*"),
+sb.from("mensagens_adm").select("*").order("criado_em",{ascending:false}).limit(30),
+sb.from("feedback").select("*").order("criado_em",{ascending:false}).limit(30),
+sb.from("configuracoes").select("chave,valor").in("chave",["link_grupo_whatsapp","chave_pix"])
 ]).then(function(rs){if(rs[0].error)throw rs[0].error;jogo=rs[1].data&&rs[1].data[0]||null;
 listaLiberacao=null;listaLiberacaoErro=null;
 if(rs[8]&&rs[8].error){listaLiberacaoErro=rs[8].error}
@@ -381,12 +399,17 @@ renderAnalises();
 var pend=rs[0].data.filter(function(p){return p.status==="pendente"});
 var apr=rs[0].data.filter(function(p){return p.status==="aprovado"});
 $("pendentes").innerHTML=pend.length?pend.map(function(p){var c=contatosPorId[p.id];return '<div class="pessoa">'+htmlAvatar(p)+'<strong>'+esc(p.nome)+'</strong><br><span class="muted">'+esc(p.nivel||"")+" • "+esc(p.posicao||"")+
-(c&&c.data_nascimento?'<br>🎂 Nascimento: '+esc(fmtData(c.data_nascimento))+' (só administração)':'<br>🎂 Nascimento: ainda não cadastrado')+'</span>'+
+(c&&c.data_nascimento?'<br>🎂 Nascimento: '+esc(fmtData(c.data_nascimento))+' (só administração)':'<br>🎂 Nascimento: ainda não cadastrado')+(c?'<br>Telefone: '+esc(c.telefone||"—")+'<br>Emergência: '+esc(c.emergencia_nome||"—")+' · '+esc(c.emergencia_telefone||"—"):'<br>Contato ainda não completado (etapa 2 do cadastro)')+'</span>'+
 '<button class="btn-big btn-ok" type="button" data-acao="aprovar" data-id="'+p.id+'">✅ Aprovar</button>'+
 '<button class="btn-big btn-no" type="button" data-acao="recusar" data-id="'+p.id+'">❌ Recusar</button></div>'}).join(""):'<p class="muted">Ninguém pendente agora. 🎉</p>';
 $("aprovados").innerHTML=apr.length?apr.map(function(p){var pg=pagos[p.id];return '<div class="pessoa">'+htmlAvatar(p)+'<strong>'+esc(p.nome)+'</strong> '+(pg?"💰":"")+'<br><span class="muted">'+esc(p.papel)+" • "+esc(rotuloNivel(p.nivel))+" • "+esc(rotuloTipo(p.tipo))+(pg?" • pago "+reais(pg.valor)+(Number(pg.valor)>=10?" • mensalista automático ⭐":" • avulso"):" • falta pagar — marca pelo valor que caiu no Pix")+'</span>'+
 (jogo&&!pg?'<button class="btn-big" type="button" data-acao="pagar" data-id="'+p.id+'" data-valor="3">💰 Marcar R$ 3 — avulso</button>'+
 '<button class="btn-big btn-ok" type="button" data-acao="pagar" data-id="'+p.id+'" data-valor="10">⭐ Marcar R$ 10 — vira mensalista automático</button>':"") +'</div>'}).join(""):'<p class="muted">Nenhum membro aprovado ainda.</p>';
+presencasJogo=jogo?(rs[4].data||[]).filter(function(p){return p.jogo_id===jogo.id}):[];
+pagosJogo=pagos;mensagensTodas=(rs[10]&&rs[10].data)||[];opinions=(rs[11]&&rs[11].data)||[];
+var cfgMapa={};((rs[12]&&rs[12].data)||[]).forEach(function(r){cfgMapa[r.chave]=r.valor});
+if(document.activeElement!==$("link-grupo"))$("link-grupo").value=cfgMapa["link_grupo_whatsapp"]||"";
+renderCaixa();renderBloqueados();renderMensagens();renderOpinions();
 }).catch(function(e){msg("Erro ao carregar: "+(e.message||e),true)})}
 $("btn-atualizar").addEventListener("click",carregar);
 $("busca-historico").addEventListener("input",renderHistoricos);
@@ -526,7 +549,10 @@ sb.from("perfis").update({papel:novoPapel}).eq("id",alvo.id).select().single()
 document.addEventListener("click",function(ev){var b=ev.target.closest("[data-acao]");if(!b)return;var id=b.dataset.id,a=b.dataset.acao;b.disabled=true;
 if(a==="aprovar-nivel"||a==="recusar-nivel"){decidirNivel(b,a==="aprovar-nivel");return}
 var q;
-if(a==="aprovar")q=sb.from("perfis").update({status:"aprovado"}).eq("id",id);
+if(a==="desmarcar-pago")q=sb.from("pagamentos").delete().eq("id",id);
+else if(a==="trocar-tipo"){var alvoTipo=todosPerfis.filter(function(p){return p.id===id})[0];
+q=sb.from("perfis").update({tipo:alvoTipo&&alvoTipo.tipo==="mensalista"?"avulso":"mensalista"}).eq("id",id)}
+else if(a==="aprovar")q=sb.from("perfis").update({status:"aprovado"}).eq("id",id);
 else if(a==="recusar")q=sb.from("perfis").update({status:"bloqueado"}).eq("id",id);
 else if(a==="pagar"){var valorPago=Number(b.getAttribute("data-valor"))>=10?10:3;var novoTipo=tipoPeloPagamento(valorPago);
 var alvo=todosPerfis.filter(function(p){return p.id===id})[0]||{};var nomeAlvo=alvo.nome||"membro";
@@ -584,6 +610,65 @@ sb.from("perfis").update({nivel:sug}).eq("id",id).select().single()
 msg("Nível de "+alvo.nome+" mudou para "+rotuloNivel(sug)+" com autorização do Master 👑");return carregar()})
 .catch(function(e){msg("Não consegui mudar o nível de "+alvo.nome+": "+(e.message||e)+". O nível continua "+rotuloNivel(alvo.nivel)+".",true);
 b.disabled=false;b.textContent=textoAntes})}});
+
+function nomeDe(id){var p=todosPerfis.filter(function(x){return x.id===id})[0];return p?p.nome:"Jogador"}
+function renderCaixa(){var el=$("caixa");if(!el)return;
+if(!jogo){el.innerHTML='<p class="muted">Cria o jogo da sexta pra acompanhar o caixa.</p>';return}
+var conf=presencasJogo.filter(function(p){return !p.espera});
+var pagosConf=conf.filter(function(p){return pagosJogo[p.perfil_id]});
+var caixa=pagosConf.reduce(function(s,p){return s+Number(pagosJogo[p.perfil_id].valor||0)},0);
+var esperado=conf.reduce(function(s,p){var pf=todosPerfis.filter(function(x){return x.id===p.perfil_id})[0];return s+valorDe(pf)},0);
+var falta=conf.filter(function(p){return !pagosJogo[p.perfil_id]});
+el.innerHTML='<p>Confirmados: <strong>'+conf.length+' de '+(jogo.vagas||24)+'</strong> · espera: '+(presencasJogo.length-conf.length)+
+'<br>Caixa: <strong>'+reais(caixa)+'</strong> de '+reais(esperado)+' esperados · '+pagosConf.length+' pago(s), '+falta.length+' faltando.</p>'+
+(falta.length?'<p class="muted"><strong>Falta pagar:</strong> '+falta.map(function(p){return esc(nomeDe(p.perfil_id))}).join(", ")+'</p>'
+:(conf.length?'<p class="muted">Todo mundo confirmado já pagou. 💰</p>':'<p class="muted">Ninguém confirmou ainda.</p>'))}
+function renderBloqueados(){var el=$("bloqueados");if(!el)return;
+var bloq=todosPerfis.filter(function(p){return p.status==="bloqueado"});
+el.innerHTML=bloq.length?bloq.map(function(p){return '<div class="pessoa">'+htmlAvatar(p)+'<strong>'+esc(p.nome)+'</strong><br><span class="muted">'+
+esc(rotuloNivel(p.nivel))+" • "+esc(p.posicao||"sem posição")+'</span>'+
+'<button class="btn-big" type="button" data-acao="aprovar" data-id="'+p.id+'">Aprovar mesmo assim</button></div>'}).join("")
+:'<p class="muted">Ninguém recusado/bloqueado.</p>'}
+function renderMensagens(){var el=$("mensagens");if(!el)return;
+el.innerHTML=mensagensTodas.length?mensagensTodas.map(function(m){
+return '<div class="pessoa"><strong>'+esc(nomeDe(m.perfil_id))+' · '+esc(m.assunto)+'</strong> <span class="muted">('+esc(m.status)+' · '+esc(fmtQuando(m.criado_em))+')</span>'+
+'<p>'+esc(m.texto)+'</p>'+(m.resposta?'<p class="muted">⚜️ '+esc(m.resposta)+'</p>':"")+
+(m.assunto==="Mudança de nível"?'<p class="muted small">Pedido de nível se decide na seção Pedidos de mudança de nível, só pelo Master.</p>'
+:'<label for="resp-'+m.id+'">Responder</label><textarea id="resp-'+m.id+'" placeholder="Resposta do ADM…">'+esc(m.resposta||"")+'</textarea>'+
+'<button class="btn-big" type="button" data-responder="'+m.id+'">Enviar resposta</button>')+'</div>'}).join("")
+:'<p class="muted">Nenhuma mensagem da galera ainda.</p>'}
+function renderOpinions(){var el=$("opinions");if(!el)return;
+el.innerHTML=opinions.length?opinions.map(function(f){
+return '<div class="pessoa"><strong>'+esc(nomeDe(f.perfil_id))+' · '+"★".repeat(f.estrelas||0)+"☆".repeat(5-(f.estrelas||0))+'</strong>'+
+(f.texto?'<p>'+esc(f.texto)+'</p>':"")+'<p class="muted small">'+esc(fmtQuando(f.criado_em))+'</p></div>'}).join("")
+:'<p class="muted">Nenhuma opinião recebida ainda.</p>'}
+document.addEventListener("click",function(ev){var b=ev.target.closest("[data-responder]");if(!b)return;
+var id=b.getAttribute("data-responder"),texto=($("resp-"+id).value||"").trim();
+if(!texto){msg("Escreve a resposta primeiro.",true);return}
+b.disabled=true;
+sb.from("mensagens_adm").update({resposta:texto,status:"respondida"}).eq("id",id)
+.then(function(r){if(r.error)throw r.error;msg("Resposta enviada.");return carregar()})
+.catch(function(e){msg("Não consegui responder: "+(e.message||e),true);b.disabled=false})});
+$("form-link-grupo").addEventListener("submit",function(ev){ev.preventDefault();
+var v=$("link-grupo").value.trim();
+if(v.indexOf("https://")!==0){msg("Cola o link completo do grupo, começando com https://",true);return}
+sb.from("configuracoes").upsert({chave:"link_grupo_whatsapp",valor:v,atualizado_em:new Date().toISOString()},{onConflict:"chave"})
+.then(function(r){if(r.error)throw r.error;msg("Link do grupo salvo e protegido. Só membro aprovado abre.")})
+.catch(function(e){msg("Não consegui salvar o link: "+(e.message||e),true)})});
+$("form-aviso").addEventListener("submit",function(ev){ev.preventDefault();
+sb.from("avisos").insert({titulo:$("aviso-titulo").value.trim(),texto:$("aviso-texto").value.trim(),autor_id:perfil.id})
+.then(function(r){if(r.error)throw r.error;$("aviso-titulo").value="";$("aviso-texto").value="";msg("Aviso publicado.")})
+.catch(function(e){msg("Não consegui publicar o aviso: "+(e.message||e),true)})});
+$("btn-copiar-cobranca").addEventListener("click",function(){
+if(!jogo){msg("Ainda não existe jogo criado pra cobrar.",true);return}
+var falta=presencasJogo.filter(function(p){return !p.espera&&!pagosJogo[p.perfil_id]});
+var texto="💰 *JAV — Pagamento da sexta ("+fmtData(jogo.data)+")*\n\n"+
+(falta.length?"Falta pagar:\n"+falta.map(function(p){var pf=todosPerfis.filter(function(x){return x.id===p.perfil_id})[0];
+return "• "+nomeDe(p.perfil_id)+" — "+reais(valorDe(pf))}).join("\n")+"\n\n":"Todo mundo confirmado já pagou. Valeu! 💰\n\n")+
+"Paga no Pix pelo site (botão Pagar no Pix) e avisa o ADM o valor: R$ 10 vira mensalista, R$ 3 é avulso.";
+function ok(){msg("Cobrança copiada. Cola no grupo do WhatsApp.")}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(texto).then(ok).catch(function(){msg("Não consegui copiar sozinho neste celular.",true)});
+else msg("Não consegui copiar sozinho neste celular.",true)});
 
 entrar();
 })();

@@ -18,7 +18,7 @@
   html{scroll-behavior:smooth}
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
   body{
-    margin:0; font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
     background:var(--bg); color:var(--ink); line-height:1.5;
     padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
@@ -256,3 +256,16 @@
   .hero-grid{animation:heroEntra .45s ease-out both}
   @keyframes heroEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   ::selection{background:var(--lime);color:#14300a}
+
+/* Atualização 31/12/2026 (prévia): hierarquia pelo uso da sexta */
+:root{--mov-duracao:160ms;--mov-easing:ease-out}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.jogo-semana{border:2.5px solid var(--teal);box-shadow:0 16px 36px rgba(10,30,90,.20)}
+.jogo-semana h2{font-size:1.7rem}
+.jogo-semana .btn{min-height:56px}
+.jogo-semana .spots .big{font-size:1.35rem}
+.passos-cadastro{font-weight:900;color:var(--teal);margin:0 0 14px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn,nav.bottom button{transition:transform var(--mov-duracao) var(--mov-easing),background-color var(--mov-duracao) var(--mov-easing)}
+.btn:active{transform:scale(.98)}
+@media (prefers-reduced-motion: reduce){.btn,nav.bottom button{transition:none}.btn:active{transform:none}}
