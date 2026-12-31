@@ -29,7 +29,13 @@ textarea{width:100%;min-height:150px;font-size:1rem;padding:12px;border-radius:1
 <label for="senha">Senha</label>
 <input id="senha" type="password" autocomplete="current-password" required>
 <button class="btn-big btn-ok" type="submit" id="btn-entrar">Entrar no painel</button>
-</form></section>
+<button class="btn-big" type="button" id="btn-recuperar-senha">Esqueci minha senha</button>
+<p class="muted small">Esqueceu a senha? Digita teu e-mail aqui em cima e toca em Esqueci minha senha — chega um link pra criar uma nova no site.</p>
+</form>
+<div id="sem-ligacao" hidden>
+<p class="muted" id="sem-ligacao-texto">Sem ligação com o banco.</p>
+<button class="btn-big btn-ok" type="button" id="btn-tentar-novamente">Tentar novamente</button>
+</div></section>
 
 <section id="tela-barrado" class="card" hidden>
 <h2>🔒 Acesso só para ADM</h2>
@@ -112,7 +118,30 @@ textarea{width:100%;min-height:150px;font-size:1rem;padding:12px;border-radius:1
 <script>
 (function(){
 "use strict";
-var sb=window.supabase?window.supabase.createClient("https://xjztpjuggoxmdcbqmtws.supabase.co","sb_publishable_mu4vIPSxKWNNe9e_lWt5xw_i1G84CTh"):null;
+var SUPABASE_URL="https://xjztpjuggoxmdcbqmtws.supabase.co";
+var SUPABASE_KEY="sb_publishable_mu4vIPSxKWNNe9e_lWt5xw_i1G84CTh";
+var sb=null,saindoManual=false;
+function criarCliente(){if(!window.supabase)return false;
+sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+sb.auth.onAuthStateChange(function(evento){
+if(evento==="SIGNED_OUT"&&perfil&&!saindoManual){perfil=null;mostrar("tela-login");
+msg("Tua sessão expirou ou foi encerrada. Entra de novo pra continuar no painel.",true)}
+if(evento==="SIGNED_OUT")saindoManual=false});
+return true}
+function mostrarSemLigacao(){
+var texto=navigator.onLine===false?
+"Sem internet neste aparelho. Confere o Wi-Fi ou os dados móveis e toca em Tentar novamente.":
+"O arquivo de ligação com o banco (supabase.js) não carregou. Pode ser internet falhando no meio do caminho — toca em Tentar novamente, sem precisar recarregar a página.";
+$("sem-ligacao-texto").textContent=texto;$("sem-ligacao").hidden=false;
+msg("Sem ligação com o banco. "+texto,true)}
+function esconderSemLigacao(){$("sem-ligacao").hidden=true}
+function traduzirErroLogin(e){var m=String((e&&e.message)||e||"").toLowerCase();
+if(m.indexOf("invalid login credentials")>-1)return"E-mail ou senha não conferem. Confere e tenta de novo.";
+if(m.indexOf("email not confirmed")>-1)return"Esse e-mail ainda não foi confirmado. Abre a caixa de entrada, toca no link de confirmação e depois entra aqui.";
+if(m.indexOf("rate limit")>-1||m.indexOf("too many")>-1)return"Muitas tentativas em pouco tempo. Espera alguns minutos e tenta de novo.";
+if(m.indexOf("fetch")>-1||m.indexOf("network")>-1||m.indexOf("load failed")>-1)return"Não consegui falar com o banco do clube. Confere a internet e tenta de novo.";
+return"Não consegui entrar agora. Confere e-mail e senha e tenta de novo daqui a pouco."}
+criarCliente();
 var perfil=null,jogo=null,historicos=[],avaliacoes={},analiseErro=null,aprovadosAnalise=[],listaLiberacao=null,listaLiberacaoErro=null,todosPerfis=[],contatosPorId={},contatosErro=null,fotoUrls={},presencasJogo=[],mensagensTodas=[],opinions=[],pagosJogo={};
 function $(id){return document.getElementById(id)}
 function msg(t,erro){var m=$("msg");m.textContent=t;m.className="msg show "+(erro?"erro":"ok")}
@@ -285,14 +314,42 @@ time.map(function(j,ji){return (ji===0?"⭐ ":"")+esc(j.nome||"Jogador")+" ("+es
 '</div>'}).join("")+
 (lista.length>6?'<p class="muted small">Mostrando os 6 sorteios mais recentes de '+lista.length+' salvos.</p>':"")}
 function mostrar(id){["tela-login","tela-barrado","tela-painel"].forEach(function(x){$(x).hidden=x!==id})}
-if(!sb){msg("Sem ligação com o banco. Recarrega a página.",true);return}
-$("form-login").addEventListener("submit",function(ev){ev.preventDefault();var b=$("btn-entrar");b.disabled=true;b.textContent="Entrando…";
-sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("senha").value}).then(function(r){if(r.error)throw r.error;return entrar()})
-.catch(function(e){msg("Não consegui entrar: "+(e.message||e)+". Confere e-mail e senha.",true)})
+if(!sb)mostrarSemLigacao();
+$("btn-tentar-novamente").addEventListener("click",function(){var b=this;
+b.disabled=true;b.textContent="Tentando…";
+function pronto(){b.disabled=false;b.textContent="Tentar novamente";esconderSemLigacao();
+msg("Ligação com o banco restabelecida.");entrar()}
+function falhou(){b.disabled=false;b.textContent="Tentar novamente";mostrarSemLigacao()}
+if(criarCliente()){pronto();return}
+var s=document.createElement("script");
+s.src="supabase.js?tentativa="+Date.now();
+s.onload=function(){if(criarCliente())pronto();else falhou()};
+s.onerror=falhou;document.head.appendChild(s)});
+$("btn-recuperar-senha").addEventListener("click",function(){var b=this;
+if(!sb){mostrarSemLigacao();return}
+var email=$("email").value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){
+msg("Digita teu e-mail cadastrado aqui em cima e toca em Esqueci minha senha.",true);$("email").focus();return}
+b.disabled=true;b.textContent="Enviando…";
+sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname.replace(/[^/]*$/,"")})
+.then(function(r){if(r.error){var m=String(r.error.message||"").toLowerCase();
+if(m.indexOf("fetch")>-1||m.indexOf("network")>-1||m.indexOf("rate limit")>-1||m.indexOf("too many")>-1)throw r.error}
+msg("Se esse e-mail tiver conta no JAV, o link pra criar uma senha nova chega na caixa de entrada (confere também o spam). O link vale por pouco tempo.")})
+.catch(function(e){msg(traduzirErroLogin(e),true)})
+.finally(function(){b.disabled=false;b.textContent="Esqueci minha senha"})});
+$("form-login").addEventListener("submit",function(ev){ev.preventDefault();
+if(!sb){mostrarSemLigacao();return}
+var b=$("btn-entrar");b.disabled=true;b.textContent="Entrando…";
+sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("senha").value}).then(function(r){if(r.error)throw r.error;esconderSemLigacao();return entrar()})
+.catch(function(e){msg(traduzirErroLogin(e),true)})
 .finally(function(){b.disabled=false;b.textContent="Entrar no painel"})});
-function sair(){sb.auth.signOut().then(function(){perfil=null;mostrar("tela-login")})}
+function sair(){if(!sb){perfil=null;mostrar("tela-login");return}
+saindoManual=true;
+sb.auth.signOut().then(function(){perfil=null;mostrar("tela-login")})
+.catch(function(){saindoManual=false;msg("Não consegui sair agora. Confere a internet e tenta de novo.",true)})}
 $("btn-sair").addEventListener("click",sair);$("btn-sair-barrado").addEventListener("click",sair);
-function entrar(){return sb.auth.getUser().then(function(r){var u=r.data.user;if(!u){mostrar("tela-login");return}
+function entrar(){if(!sb){mostrar("tela-login");mostrarSemLigacao();return Promise.resolve()}
+return sb.auth.getUser().then(function(r){var u=r.data.user;if(!u){mostrar("tela-login");return}
 return sb.from("perfis").select("*").eq("id",u.id).maybeSingle().then(function(q){perfil=q.data;
 if(!perfil||perfil.status!=="aprovado"||(perfil.papel!=="adm"&&perfil.papel!=="master")){
 $("barrado-texto").textContent=!perfil?"Sua conta ainda não tem perfil no JAV.":perfil.status!=="aprovado"?"Sua conta ainda está pendente de aprovação.":"Você é membro aprovado, mas não é ADM. Este painel é só para ADM e Master ⚜️.";

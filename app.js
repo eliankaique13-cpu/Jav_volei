@@ -1,4 +1,4 @@
-/* app.js embutido: o upload do arquivo .js falhou pelo celular */
+/* app.js — arquivo separado, carregado pelo index.html depois do supabase.js (sem CDN). */
 (function(){
   "use strict";
   var SUPABASE_URL = "https://xjztpjuggoxmdcbqmtws.supabase.co";
@@ -271,7 +271,7 @@
   function erroMsg(error){ mostrarMsg("erro", traduzirErro(error), error && error.message); }
 
   function mostrarTela(id){
-    ["tela-carregando","tela-acesso","tela-pendente","tela-completar"].forEach(function(t){
+    ["tela-carregando","tela-acesso","tela-pendente","tela-completar","tela-nova-senha"].forEach(function(t){
       $(t).classList.toggle("active", t===id);
     });
     if(id){ $("app").hidden = true; $("bottom-nav").hidden = true; $("painel-adm-row").hidden = true; document.body.classList.add("nao-logado"); }
@@ -428,7 +428,7 @@
       return (semAviso
           ? (minha ? '<div class="feedback show warn">Teu nome já aparece '+(minha.espera?'na lista de espera.':'entre os confirmados.')+'</div>' : '')
           : '<div class="empty">' + esc(textoAguardandoLista(estado)) +
-            (minha ? ' Teu nome já aparece '+(minha.espera?'na lista de espera.':'entre os confirmados.') : '') + '</div>') +
+            (minha ? ' Teu nome já aparece '+(minha.espera?'na lista de espera.':'entre os confirmados.') : '') + '</div>')
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
         +(minha
           ? '<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
@@ -439,7 +439,7 @@
     if(!estado.aberta){
       return (semAviso
           ? (minha ? '<div class="feedback show warn">Teu nome '+(minha.espera?'está na lista de espera.':'está confirmado ✅.')+'</div>' : '')
-          : '<div class="empty">🔒 A lista de <strong>'+esc(fmtData(jogo.data))+'</strong> foi liberada pelo Master, mas está <strong>fechada</strong> agora.'+(minha ? ' Teu nome '+(minha.espera?'está na lista de espera.':'está confirmado ✅.') : ' Teu nome não está na lista.')+'</div>') +
+          : '<div class="empty">🔒 A lista de <strong>'+esc(fmtData(jogo.data))+'</strong> foi liberada pelo Master, mas está <strong>fechada</strong> agora.'+(minha ? ' Teu nome '+(minha.espera?'está na lista de espera.':'está confirmado ✅.') : ' Teu nome não está na lista.')+'</div>')
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
         +(minha
           ? '<button class="btn btn-ghost" type="button" data-acao="retirar">❌ Cancelar minha inscrição</button>'
@@ -462,7 +462,7 @@
         +'<p class="hint">Botão de confirmar desligado porque você já está na lista de espera — se abrir vaga, você sobe sozinho.</p>';
     }
     if(estado.prazoEncerrado && !estado.prazoReaberto){
-      return (semAviso ? '' : '<div class="feedback show warn">🔒 As confirmações encerraram na '+esc(estado.prazoTexto)+'. Teu nome não entrou nesta lista.</div>') +
+      return (semAviso ? '' : '<div class="feedback show warn">🔒 As confirmações encerraram na '+esc(estado.prazoTexto)+'. Teu nome não entrou nesta lista.</div>')
         +'<div class="btn-row"><button class="btn btn-primary" type="button" disabled>✅ Confirmar presença</button>'
         +'<button class="btn btn-ghost" type="button" disabled>❌ Cancelar minha inscrição</button>'
         +'<button class="btn btn-navy" type="button" data-go="lista">📋 Ver a lista</button></div>'
@@ -845,8 +845,8 @@
     var conf = confirmados().length, vagas = jogo ? jogo.vagas : 24;
     var pct = Math.min(100, Math.round(conf/vagas*100));
     var estado = estadoLista();
-    $("inicio-jogo").innerHTML =
-      '<div class="head-row"><h3 style="margin:0">Próximo jogo</h3><span class="pill '+(estado.aberta ? "" : "amber")+'">'
+    $("jogo-semana-conteudo").innerHTML =
+      '<div class="head-row"><h2 style="margin:0">Jogo da semana</h2><span class="pill '+(estado.aberta ? "" : "amber")+'">'
       + esc(estado.rotulo) + '</span></div>'
       + '<p class="lead" style="margin-top:8px">'+(jogo ? '' : 'Previsto: ')+'<strong>'+esc(fmtData(jogo ? jogo.data : proximaSextaISO()))+'</strong> · '+esc(fmtHora(jogo ? jogo.hora : "19:00"))+' · '+esc(jogo ? jogo.local : "Praça do CRAS")+' · baba intermediário</p>'
       + '<div class="facts">'
@@ -857,8 +857,7 @@
       + '</div>'
       + (jogo ? '<div class="spots"><div class="spots-row"><span class="big">'+conf+' de '+vagas+' vagas</span><span>'+(conf>=vagas ? "lista cheia · espera aberta" : (vagas-conf)+" vaga(s) sobrando")+'</span></div>'
         + '<div class="bar" role="progressbar" aria-valuenow="'+conf+'" aria-valuemin="0" aria-valuemax="'+vagas+'" aria-label="Vagas preenchidas"><div style="width:'+pct+'%"></div></div></div>' : '')
-      + htmlAcaoPresenca(true)
-      + htmlPagamento();
+      + htmlAcaoPresenca(true);
     $("inicio-jogo").innerHTML = "";
     $("hero-status").textContent = estado.aberta ? "Lista liberada · "+fmtDataCurta(estado.dataJogo) : estado.rotulo;
     var tem = avisos.length>0;
@@ -869,7 +868,7 @@
     renderAniversariantesMes();
     var linkAgendaPainel = $("link-google-agenda-painel");
     if(linkAgendaPainel) linkAgendaPainel.href = linkGoogleAgenda();
-    $("inicio-pagamento").innerHTML = "";
+    $("inicio-pagamento").innerHTML = '<div class="card"><h3 style="margin:0">💰 Pagamento</h3>' + htmlPagamento() + '</div>';
     $("meu-pagamento").innerHTML = htmlPagamento();
     renderPainelMembro();
     renderHistoricoMembro();
@@ -980,7 +979,6 @@
             listaLiberacaoErro = e;
           }
         }
-        if(campoPix && document.activeElement!==campoPix) campoPix.value = chavePix || "";
       })
       .catch(function(e){
         linkGrupo = null; chavePix = null; listaLiberacao = null; listaLiberacaoErro = e;
@@ -1904,6 +1902,48 @@
         });
     });
   });
+  function urlDoSite(){
+    return window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
+  }
+  $("btn-recuperar-senha").addEventListener("click", function(){
+    limparMsg();
+    if(!sb){ mostrarMsg("erro","A ligação com o banco não carregou. Recarrega a página e tenta de novo."); return; }
+    var email = $("entrar-email").value.trim();
+    if(!emailValido(email)){ mostrarMsg("erro","Digita teu e-mail cadastrado aqui em cima e toca em Esqueci minha senha."); $("entrar-email").focus(); return; }
+    var btn=this;
+    comBotao(btn,"Enviando…",function(){
+      return sb.auth.resetPasswordForEmail(email, {redirectTo: urlDoSite()})
+        .then(function(r){
+          if(r.error){
+            var m = String(r.error.message||"").toLowerCase();
+            if(m.indexOf("fetch")>-1 || m.indexOf("network")>-1 || m.indexOf("rate limit")>-1 || m.indexOf("too many")>-1) throw r.error;
+          }
+          mostrarMsg("ok","Se esse e-mail tiver conta no JAV, o link pra criar uma senha nova chega na caixa de entrada (confere também o spam). O link vale por pouco tempo.");
+        });
+    });
+  });
+  $("form-nova-senha").addEventListener("submit", function(ev){
+    ev.preventDefault(); limparMsg();
+    if(!sb){ mostrarMsg("erro","A ligação com o banco não carregou. Recarrega a página e tenta de novo."); return; }
+    var nova = $("nova-senha").value, conf = $("nova-senha-confirma").value;
+    if(nova.length<6){ mostrarMsg("erro","A senha nova precisa de pelo menos 6 caracteres."); $("nova-senha").focus(); return; }
+    if(nova!==conf){ mostrarMsg("erro","As duas senhas não conferem. Digita a mesma senha nos dois campos."); $("nova-senha-confirma").focus(); return; }
+    var btn=$("btn-nova-senha");
+    comBotao(btn,"Salvando…",function(){
+      return sb.auth.updateUser({password:nova}).then(function(r){
+        if(r.error) throw r.error;
+        $("nova-senha").value=""; $("nova-senha-confirma").value="";
+        window.history.replaceState(null,"",window.location.pathname);
+        mostrarTela("tela-carregando");
+        return sb.auth.getUser().then(function(u){
+          if(u.data && u.data.user) return aposLogin(u.data.user);
+          mostrarTela("tela-acesso"); trocarAba("entrar");
+        }).then(function(){
+          mostrarMsg("ok","Senha nova salva! Da próxima vez, entra com ela na aba Entrar.");
+        });
+      });
+    });
+  });
   var cadastroUsuario = null;
   function mostrarEtapaCadastro(etapa){
     $("cadastro-etapa-1").hidden = etapa!==1;
@@ -2072,7 +2112,18 @@
     var hashVolta = new URLSearchParams(window.location.hash.replace(/^#/,""));
     var erroVolta = paramsVolta.get("error_description") || hashVolta.get("error_description")
       || paramsVolta.get("error") || hashVolta.get("error");
-    if(erroVolta){
+    var recuperandoSenha = hashVolta.get("type")==="recovery" || paramsVolta.get("type")==="recovery";
+    sb.auth.onAuthStateChange(function(evento){
+      if(evento==="PASSWORD_RECOVERY"){
+        mostrarTela("tela-nova-senha");
+        $("hero-status").textContent = "Criar senha nova";
+      }
+    });
+    if(recuperandoSenha){
+      mostrarTela("tela-nova-senha");
+      $("hero-status").textContent = "Criar senha nova";
+      mostrarMsg("aviso","Link de recuperação reconhecido. Cria tua senha nova aqui embaixo.");
+    } else if(erroVolta){
       mostrarTela("tela-acesso");
       mostrarMsg("erro","Não consegui entrar com Google. Tenta de novo ou entra com e-mail e senha.", erroVolta);
       window.history.replaceState(null,"",window.location.pathname);
